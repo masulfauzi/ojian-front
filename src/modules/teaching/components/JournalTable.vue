@@ -85,6 +85,7 @@ const attendanceText = (a) =>
             v-if="!data.editable"
             v-tooltip.top="'Terkunci (di luar batas waktu ubah)'"
             class="pi pi-lock text-muted"
+            role="img"
             aria-label="Terkunci"
           />
           <slot name="actions" :journal="data" />

@@ -57,16 +57,15 @@ function select(slot) {
         gridTemplateColumns: `3rem repeat(${columns.length}, minmax(7rem, 1fr))`,
         gridTemplateRows: `auto repeat(${rows}, 3.25rem)`,
       }"
-      role="table"
+      role="group"
       aria-label="Jadwal mingguan"
     >
-      <div class="timetable__corner" role="columnheader">Jam</div>
+      <div class="timetable__corner">Jam</div>
       <div
         v-for="d in columns"
         :key="`h${d.value}`"
         class="timetable__day"
         :class="{ 'is-today': d.value === today }"
-        role="columnheader"
       >
         {{ d.label }}
       </div>
@@ -75,7 +74,6 @@ function select(slot) {
         :key="`p${p}`"
         class="timetable__period"
         :style="{ gridRow: p + 1, gridColumn: 1 }"
-        role="rowheader"
       >
         {{ p }}
       </div>
@@ -96,6 +94,7 @@ function select(slot) {
           v-for="{ slot, lane } in layout[d.value] ?? []"
           :key="slot.id"
           :type="clickable ? 'button' : undefined"
+          :role="clickable ? undefined : 'group'"
           class="timetable__slot"
           :class="[
             `tt-color-${subjectColor(slot.subject?.id)}`,
@@ -127,6 +126,7 @@ function select(slot) {
           v-for="slot in slotsForDay(slots, d.value)"
           :key="slot.id"
           :type="clickable ? 'button' : undefined"
+          :role="clickable ? undefined : 'group'"
           class="timetable__list-item"
           :class="`tt-color-${subjectColor(slot.subject?.id)}`"
           :aria-label="describe(slot)"
