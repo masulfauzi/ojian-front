@@ -21,7 +21,7 @@ import { useQueryState } from '@/shared/composables/useQueryState'
 import { monthKey, monthLabel, shiftMonth } from '@/shared/utils/date'
 import { downloadCsv } from '@/shared/utils/download'
 import { formatDate } from '@/shared/utils/format'
-import { useAuthStore } from '@/modules/auth'
+import { ROLE_PRINCIPAL, useAuthStore } from '@/modules/auth'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
 import { getClassReport, getStudentReport, getSummaryToday } from '../api/attendance.api'
 import MonthCalendar from '../components/MonthCalendar.vue'
@@ -42,8 +42,9 @@ const { query, update } = useQueryState({
 })
 const school = useSchoolContext({ query, update })
 const scope = () => ({ schoolId: school.scopeId.value })
-// Guru tanpa hak data presensi hanya melihat kelas perwaliannya.
-const homeroomOnly = computed(() => !auth.can('attendance_records'))
+// Sama dengan backend: pemegang hak data presensi dan Kepala Sekolah melihat rekap semua kelas;
+// selain itu (guru) hanya kelas perwaliannya.
+const homeroomOnly = computed(() => !auth.can('attendance_records') && auth.role !== ROLE_PRINCIPAL)
 const classes = useClassOptions(school, { homeroomOnly: () => homeroomOnly.value })
 
 const tab = computed({
