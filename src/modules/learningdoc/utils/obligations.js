@@ -10,6 +10,9 @@ export function statusView({ status, fileCount = 0 }) {
   return statusInfo(status) ?? { label: status, icon: '', severity: 'secondary' }
 }
 
+/** Perangkat milik pengguna ini: ia tidak boleh memverifikasinya. */
+export const isOwn = (submission, userId) => Boolean(userId) && submission.teacher.id === userId
+
 /** "Matematika · Tingkat 10" atau "Matematika · X-1" (satuan per kelas). */
 export const targetLabel = ({ subject, gradeLevel, class: classroom }) =>
   `${subject.name} · ${classroom ? classroom.name : `Tingkat ${gradeLevel}`}`

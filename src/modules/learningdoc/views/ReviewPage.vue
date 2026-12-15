@@ -5,11 +5,13 @@ import Card from 'primevue/card'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Select from 'primevue/select'
+import Tag from 'primevue/tag'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useQueryState } from '@/shared/composables/useQueryState'
 import { formatDateTime } from '@/shared/utils/format'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import { useAuthStore } from '@/modules/auth'
 import { useAdminAccess } from '@/modules/administration'
 import { SemesterSwitcher, useWorkingSemester } from '@/modules/teaching'
 import { listSubmissions } from '../api/learningdoc.api'
@@ -17,12 +19,13 @@ import DocStatusTag from '../components/DocStatusTag.vue'
 import ReviewDialog from '../components/ReviewDialog.vue'
 import { useLoader } from '@/shared/composables/useLoader'
 import { APPROVED, MENU_REVIEW, PENDING, REVISION, SUBMITTED } from '../constants'
-import { statusView, targetLabel } from '../utils/obligations'
+import { isOwn, statusView, targetLabel } from '../utils/obligations'
 
 const ALL = 'all'
 const STATUSES = [SUBMITTED, REVISION, APPROVED, PENDING]
 
 // Verifikasi hanya oleh pengguna sekolah; pengguna platform hanya melihat.
+const auth = useAuthStore()
 const { can, canWrite } = useAdminAccess(MENU_REVIEW, { schoolOnly: true })
 const { query, update } = useQueryState({
   school_id: { type: 'string' },
@@ -89,6 +92,10 @@ const items = computed(() =>
     ? matching.value
     : matching.value.filter((s) => s.status === query.value.status),
 )
+
+const own = (row) => isOwn(row, auth.user?.id)
+const actionLabel = (row) =>
+  row.status === SUBMITTED && can.value.update && !own(row) ? 'Periksa' : 'Lihat'
 
 const dialogVisible = computed({
   get: () => Boolean(query.value.doc),
@@ -167,7 +174,12 @@ const dialogVisible = computed({
                   "
                 />
               </template>
-              <Column header="Guru" field="teacher.name" sortable />
+              <Column header="Guru" field="teacher.name" sortable>
+                <template #body="{ data: row }">
+                  {{ row.teacher.name }}
+                  <Tag v-if="own(row)" value="Perangkat Anda" severity="info" />
+                </template>
+              </Column>
               <Column header="Perangkat" field="docType.name" sortable>
                 <template #body="{ data: row }">
                   {{ row.docType.name }}
@@ -191,11 +203,11 @@ const dialogVisible = computed({
                 <template #header><span class="visually-hidden">Aksi</span></template>
                 <template #body="{ data: row }">
                   <Button
-                    :label="row.status === SUBMITTED && can.update ? 'Periksa' : 'Lihat'"
+                    :label="actionLabel(row)"
                     size="small"
                     severity="secondary"
                     outlined
-                    :aria-label="`${row.status === SUBMITTED && can.update ? 'Periksa' : 'Lihat'} ${row.docType.name} ${row.teacher.name} ${targetLabel(row)}`"
+                    :aria-label="`${actionLabel(row)} ${row.docType.name} ${row.teacher.name} ${targetLabel(row)}`"
                     @click="update({ doc: row.id })"
                   />
                 </template>

@@ -6,12 +6,14 @@ import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
 import Textarea from 'primevue/textarea'
 import { useNotify } from '@/shared/composables/useNotify'
+import { LEARNING_DOC_SELF_REVIEW } from '@/shared/api/errorCodes'
 import { fileSize, formatDateTime } from '@/shared/utils/format'
+import { useAuthStore } from '@/modules/auth'
 import * as api from '../api/learningdoc.api'
 import { useLoader } from '@/shared/composables/useLoader'
 import { APPROVED, MAX_NOTE, SUBMITTED } from '../constants'
 import { previewKind, startDownload } from '../utils/files'
-import { targetLabel } from '../utils/obligations'
+import { isOwn, targetLabel } from '../utils/obligations'
 import DocStatusTag from './DocStatusTag.vue'
 import FilePreview from './FilePreview.vue'
 import HistoryList from './HistoryList.vue'
@@ -27,6 +29,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['changed'])
 
+const auth = useAuthStore()
 const notify = useNotify()
 const scope = () => ({ schoolId: props.schoolId })
 const {
@@ -41,6 +44,9 @@ const selected = computed(() => doc.value?.files.find((f) => f.id === selectedId
 const note = ref('')
 const noteError = ref('')
 const noteId = useId()
+const ownId = useId()
+// Backend menolak dengan LEARNING_DOC_SELF_REVIEW.
+const rejectedAsOwn = ref(false)
 // approve | revision | reopen | null
 const busy = ref(null)
 
@@ -51,6 +57,7 @@ watch(
     selectedId.value = null
     note.value = ''
     noteError.value = ''
+    rejectedAsOwn.value = false
     await load()
     const list = doc.value?.files ?? []
     selectedId.value = (list.find((f) => previewKind(f.mimeType)) ?? list[0])?.id ?? null
@@ -62,6 +69,12 @@ watch(note, () => (noteError.value = ''))
 const actionable = computed(
   () => props.canReview && [SUBMITTED, APPROVED].includes(doc.value?.status),
 )
+// Pemilik perangkat tidak boleh memverifikasi miliknya sendiri, di role apa pun.
+const own = computed(
+  () => rejectedAsOwn.value || Boolean(doc.value && isOwn(doc.value, auth.user?.id)),
+)
+const locked = computed(() => !props.canWrite || own.value || Boolean(busy.value))
+const describedBy = computed(() => (own.value ? ownId : undefined))
 
 const DONE = {
   approve: 'Perangkat diterima',
@@ -85,6 +98,7 @@ async function review(action) {
       noteError.value = cause.fieldErrors.note
       return
     }
+    if (cause.code === LEARNING_DOC_SELF_REVIEW) rejectedAsOwn.value = true
     notify.error(cause)
     // Status sudah berubah (mis. diproses peninjau lain).
     if (cause.status === 409) {
@@ -169,7 +183,17 @@ async function download(file) {
         </Message>
 
         <template v-if="actionable">
-          <div class="form-field">
+          <Message
+            v-if="own"
+            :id="ownId"
+            severity="info"
+            :closable="false"
+            data-testid="review-own"
+          >
+            Ini perangkat Anda sendiri. Verifikasi harus dilakukan peninjau lain, yaitu Kepala
+            Sekolah, Wakasek Kurikulum, atau admin sekolah.
+          </Message>
+          <div v-else class="form-field">
             <label :for="noteId" class="form-field__label">
               {{ doc.status === APPROVED ? 'Alasan dibuka ulang' : 'Catatan untuk guru' }}
             </label>
@@ -179,7 +203,7 @@ async function download(file) {
               rows="3"
               :maxlength="MAX_NOTE"
               :invalid="Boolean(noteError)"
-              :disabled="!canWrite || Boolean(busy)"
+              :disabled="locked"
               auto-resize
               fluid
             />
@@ -196,7 +220,8 @@ async function download(file) {
                 severity="warn"
                 outlined
                 :loading="busy === 'revision'"
-                :disabled="!canWrite || Boolean(busy)"
+                :disabled="locked"
+                :aria-describedby="describedBy"
                 data-testid="review-revision"
                 @click="review('revision')"
               />
@@ -204,7 +229,8 @@ async function download(file) {
                 label="Terima"
                 icon="pi pi-check"
                 :loading="busy === 'approve'"
-                :disabled="!canWrite || Boolean(busy)"
+                :disabled="locked"
+                :aria-describedby="describedBy"
                 data-testid="review-approve"
                 @click="review('approve')"
               />
@@ -216,7 +242,8 @@ async function download(file) {
               severity="warn"
               outlined
               :loading="busy === 'reopen'"
-              :disabled="!canWrite || Boolean(busy)"
+              :disabled="locked"
+              :aria-describedby="describedBy"
               data-testid="review-reopen"
               @click="review('reopen')"
             />

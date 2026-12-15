@@ -8,6 +8,7 @@ export const IMPERSONATION_FORBIDDEN = 'IMPERSONATION_FORBIDDEN'
 export const EXAM_EVENT_NOT_ACTIVE = 'EXAM_EVENT_NOT_ACTIVE'
 export const PARTICIPANT_NOT_REGISTERED = 'PARTICIPANT_NOT_REGISTERED'
 export const ALLOCATION_EXCEEDED = 'ALLOCATION_EXCEEDED'
+export const LEARNING_DOC_SELF_REVIEW = 'LEARNING_DOC_SELF_REVIEW'
 export const ROLE_NOT_ACTIVE = 'ROLE_NOT_ACTIVE'
 
 /** Halaman Langganan & Tagihan (modul billing, fase F2). */
@@ -43,6 +44,7 @@ const CODE_INFO = {
   JOURNAL_LOCKED: { summary: 'Jurnal terkunci', severity: 'warn' },
   LEARNING_DOC_LOCKED: { summary: 'Perangkat terkunci', severity: 'warn' },
   LEARNING_DOC_STATUS_INVALID: { summary: 'Status perangkat sudah berubah', severity: 'warn' },
+  [LEARNING_DOC_SELF_REVIEW]: { summary: 'Perangkat Anda sendiri', severity: 'warn' },
   LEARNING_DOC_EMPTY: { summary: 'Belum ada berkas', severity: 'warn' },
   LEARNING_DOC_NOT_REQUIRED: { summary: 'Bukan kewajiban Anda', severity: 'warn' },
   LEARNING_DOC_TOO_MANY_FILES: { summary: 'Terlalu banyak berkas', severity: 'warn' },
