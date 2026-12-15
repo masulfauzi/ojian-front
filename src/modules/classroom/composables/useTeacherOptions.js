@@ -1,52 +1,47 @@
 import { computed, ref, watch } from 'vue'
-import { ROLE_TEACHER, useAuthStore } from '@/modules/auth'
-import { listRoleOptions } from '@/modules/role'
-import { listUsers } from '@/modules/user'
+import { useAuthStore } from '@/modules/auth'
+import { listTeacherOptions } from '../api/classroom.api'
+
+// Sama dengan `teacherOptionMenus` di backend: hak lihat salah satunya sudah cukup.
+const MENUS = [
+  'classes',
+  'teaching_assignments',
+  'additional_duties',
+  'teaching_schedules',
+  'journal_reports',
+]
 
 /**
- * Guru aktif di sekolah (calon wali kelas), dimuat setelah sekolah diketahui (`ready`). Membutuhkan hak lihat menu `roles` dan `users`;
- * tanpa hak itu `available` bernilai false dan form menonaktifkan pilihan wali kelas.
+ * Guru aktif di sekolah, dimuat setelah sekolah diketahui (`ready`). `available` bernilai false bila
+ * role aktif tidak berhak atau daftarnya gagal dimuat; form menonaktifkan pilihan guru.
  */
 export function useTeacherOptions(scopeId, ready) {
   const auth = useAuthStore()
-  const available = computed(() => auth.can('roles') && auth.can('users'))
+  const allowed = computed(() => MENUS.some((code) => auth.can(code)))
+  const failed = ref(false)
+  const available = computed(() => allowed.value && !failed.value)
   const teachers = ref([])
   const loading = ref(false)
+  let seq = 0
 
   async function load() {
-    if (!available.value || !ready.value) {
+    const current = ++seq
+    failed.value = false
+    if (!allowed.value || !ready.value) {
       teachers.value = []
+      loading.value = false
       return
     }
     loading.value = true
     try {
-      const roles = await listRoleOptions(scopeId.value)
-      const teacherRole = roles.find((role) => role.code === ROLE_TEACHER)
-      if (!teacherRole) {
-        teachers.value = []
-        return
-      }
-      const items = []
-      for (let page = 1; ; page += 1) {
-        const result = await listUsers({
-          roleId: teacherRole.id,
-          schoolId: scopeId.value,
-          isActive: true,
-          page,
-          limit: 100,
-        })
-        items.push(...result.items)
-        if (!result.items.length || page >= result.meta.totalPages) break
-      }
-      teachers.value = items.map((user) => ({
-        value: user.id,
-        label: user.name,
-        username: user.username,
-      }))
+      const items = await listTeacherOptions({ schoolId: scopeId.value })
+      if (current === seq) teachers.value = items
     } catch {
+      if (current !== seq) return
       teachers.value = []
+      failed.value = true
     } finally {
-      loading.value = false
+      if (current === seq) loading.value = false
     }
   }
 

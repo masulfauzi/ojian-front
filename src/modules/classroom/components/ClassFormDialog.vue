@@ -94,7 +94,7 @@ const onSubmit = form.handleSubmit(async (values) => {
         name="homeroomUserId"
         label="Wali kelas"
         :options="teacherOptions"
-        :placeholder="teachersAvailable ? 'Tanpa wali kelas' : 'Tidak ada akses ke daftar guru'"
+        :placeholder="teachersAvailable ? 'Tanpa wali kelas' : 'Daftar guru tidak dapat dimuat'"
         :disabled="!teachersAvailable"
         :hint="teachersAvailable ? 'Hanya pengguna dengan role Guru di sekolah ini.' : ''"
         show-clear

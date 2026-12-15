@@ -12,15 +12,7 @@ import routes from '../routes'
 vi.mock('primevue/usetoast', () => ({ useToast: () => ({ add: vi.fn() }) }))
 vi.mock('primevue/useconfirm', () => ({ useConfirm: () => ({ require: vi.fn() }) }))
 
-const MENUS = [
-  'my_journals',
-  'my_schedule',
-  'teaching_schedules',
-  'journal_settings',
-  'classes',
-  'users',
-  'roles',
-]
+const MENUS = ['my_journals', 'my_schedule', 'teaching_schedules', 'journal_settings', 'classes']
 const SEMESTER = {
   id: 'sem1',
   academic_year_id: 'y1',
@@ -58,8 +50,7 @@ const API = {
   '/semesters/active': { data: SEMESTER },
   '/classes': list([{ id: 'c1', name: 'X-1', grade_level: 10 }]),
   '/subjects': list([{ id: 'mtk', code: 'MTK', name: 'Matematika', is_active: true }]),
-  '/roles': list([{ id: 'r1', code: 'teacher', name: 'Guru', is_active: true }]),
-  '/users': list([{ id: 't1', name: 'Bu Sari', username: '1985' }]),
+  '/teachers/options': { data: [{ id: 't1', name: 'Bu Sari', username: '1985' }] },
   '/journals/me': items([JOURNAL]),
   '/journals/options': { data: { source: 'free' } },
   '/schedules/me': items([SLOT]),

@@ -45,6 +45,19 @@ function toClassBody(values) {
   return body
 }
 
+/**
+ * Guru aktif satu sekolah untuk form dan filter. Cukup hak lihat salah satu halaman yang memakainya
+ * (kelas, pembagian tugas, tugas tambahan, jadwal guru, rekap jurnal); tanpa paginasi.
+ */
+export async function listTeacherOptions({ schoolId } = {}) {
+  const res = await http.get('/teachers/options', { params: scoped(schoolId) })
+  return (unwrap(res) ?? []).map(({ id, name, username }) => ({
+    value: id,
+    label: name,
+    username,
+  }))
+}
+
 export async function listClasses({
   schoolId,
   academicYearId,

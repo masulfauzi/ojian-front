@@ -113,8 +113,6 @@ function login({ role = 'school_admin', active = true } = {}) {
     'academic_years',
     'classes',
     'subjects',
-    'roles',
-    'users',
   ]
   auth.permissions =
     role === 'teacher'
@@ -187,8 +185,7 @@ beforeEach(() => {
     '/academic-years': paged(YEARS),
     '/classes': paged([X1, X2]),
     '/subjects': paged([MTK, IND]),
-    '/roles': paged([{ id: 'r1', code: 'teacher', name: 'Guru', is_active: true }]),
-    '/users': paged([{ id: 't1', name: 'Bu Sari', username: '1985' }]),
+    '/teachers/options': { data: [SARI] },
     '/curriculum-allocations': {
       data: {
         items: [
