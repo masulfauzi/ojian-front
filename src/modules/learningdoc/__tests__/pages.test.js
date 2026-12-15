@@ -295,7 +295,7 @@ describe('Perangkat Saya', () => {
     })
     await open('/my-learning-docs')
     await click('obligation-dt2:mtk:c1')
-    expect(byId('doc-review-note').text()).toContain('Catatan Pak Admin')
+    expect(byId('doc-review-note').text()).toContain('Catatan Pak Admin: Lengkapi asesmen')
     // Terbaru di atas.
     expect(wrapper.findAll('.doc-history li').map((li) => li.find('strong').text())).toEqual([
       'Diminta revisi',

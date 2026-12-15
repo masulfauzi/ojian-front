@@ -190,7 +190,7 @@ async function download(file) {
           :closable="false"
           data-testid="doc-review-note"
         >
-          <strong>Catatan {{ detail.reviewer || 'peninjau' }}:</strong>
+          <strong>{{ `Catatan ${detail.reviewer || 'peninjau'}: ` }}</strong>
           <span class="doc-note">{{ detail.reviewNote }}</span>
         </Message>
         <Message v-if="status === SUBMITTED" severity="info" :closable="false">
