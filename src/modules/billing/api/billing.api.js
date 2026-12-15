@@ -1,6 +1,6 @@
 // Pemetaan kontrak endpoint /billing. Sumber: Swagger exam-api — ProductStatusResponse,
-// EntitlementResponse, PlanResponse.
-import { http, unwrap } from '@/shared/api/http'
+// EntitlementResponse, PlanResponse, InvoiceResponse.
+import { http, unwrap, unwrapList } from '@/shared/api/http'
 
 /** EntitlementResponse (ringkas, untuk status produk). */
 export const toEntitlement = (data) =>
@@ -61,4 +61,55 @@ export async function fetchProducts({ schoolId } = {}) {
     params: schoolId ? { school_id: schoolId } : undefined,
   })
   return (unwrap(res) ?? []).map(toProductStatus)
+}
+
+/** Jatah trial event ujian sekolah yang belum dipakai: `{ maxParticipants }` atau null. */
+export async function fetchExamTrial({ schoolId } = {}) {
+  const exam = (await fetchProducts({ schoolId })).find((s) => s.product === 'exam')
+  return exam?.examTrialAvailable ? { maxParticipants: exam.examTrialMaxParticipants } : null
+}
+
+/** InvoiceResponse (ringkas). `refId`: event ujian atau entitlement. */
+export const toInvoice = (data) => ({
+  id: data.id,
+  number: data.number,
+  // subscription | exam_event | exam_event_addon
+  kind: data.kind,
+  refId: data.ref_id,
+  quantity: data.quantity ?? 0,
+  unitPrice: Number(data.unit_price ?? 0),
+  amount: Number(data.amount ?? 0),
+  // unpaid | paid | void
+  status: data.status,
+  issuedAt: data.issued_at,
+  dueAt: data.due_at ?? null,
+  paidAt: data.paid_at ?? null,
+  voidReason: data.void_reason ?? null,
+})
+
+const EVENT_INVOICE_KINDS = ['exam_event', 'exam_event_addon']
+const INVOICE_PAGE = 100
+
+/**
+ * Invoice milik satu event ujian (awal dan peserta tambahan), terbaru dulu. Backend tidak punya
+ * filter `ref_id`, jadi semua invoice event sekolah dibaca lalu disaring di sini.
+ */
+export async function listEventInvoices(eventId, { schoolId } = {}) {
+  const perKind = await Promise.all(
+    EVENT_INVOICE_KINDS.map(async (kind) => {
+      const all = []
+      for (let page = 1; ; page += 1) {
+        const params = { page, limit: INVOICE_PAGE, kind }
+        if (schoolId) params.school_id = schoolId
+        const { items, meta } = unwrapList(await http.get('/billing/invoices', { params }))
+        all.push(...items)
+        if (!items.length || page >= meta.totalPages) return all
+      }
+    }),
+  )
+  return perKind
+    .flat()
+    .filter((item) => item.ref_id === eventId)
+    .map(toInvoice)
+    .sort((a, b) => Date.parse(b.issuedAt) - Date.parse(a.issuedAt))
 }

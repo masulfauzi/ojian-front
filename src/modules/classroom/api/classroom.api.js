@@ -64,11 +64,21 @@ export async function listClasses({
   return { items: items.map(toClass), meta }
 }
 
-/** Semua kelas pada satu tahun pelajaran (untuk pilihan; maks 100). */
+/** Semua kelas pada satu tahun pelajaran (untuk pilihan; semua halaman). */
 export async function listClassOptions({ schoolId, academicYearId, semesterId } = {}) {
   if (!academicYearId) return []
-  const { items } = await listClasses({ schoolId, academicYearId, semesterId, limit: 100 })
-  return items
+  const all = []
+  for (let page = 1; ; page += 1) {
+    const { items, meta } = await listClasses({
+      schoolId,
+      academicYearId,
+      semesterId,
+      page,
+      limit: 100,
+    })
+    all.push(...items)
+    if (!items.length || page >= meta.totalPages) return all
+  }
 }
 
 export async function getClass(id, { schoolId } = {}) {

@@ -1,2 +1,2 @@
 // Public API modul student.
-export { listStudentOptions } from './api/student.api'
+export { listActiveStudents, listStudentOptions } from './api/student.api'

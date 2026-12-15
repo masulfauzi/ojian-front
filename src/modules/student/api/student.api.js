@@ -106,6 +106,17 @@ export async function listStudentOptions({ schoolId, search } = {}) {
   return items
 }
 
+/** Semua siswa aktif beserta kelasnya pada semester tertentu (semua halaman). */
+export async function listActiveStudents({ schoolId, semesterId } = {}) {
+  const query = { schoolId, semesterId, status: 'active', limit: 100 }
+  const all = []
+  for (let page = 1; ; page += 1) {
+    const { items, meta } = await listStudents({ ...query, page })
+    all.push(...items)
+    if (!items.length || page >= meta.totalPages) return all
+  }
+}
+
 export async function getStudent(id, { schoolId } = {}) {
   const res = await http.get(`/students/${id}`, { params: scoped(schoolId) })
   return toStudent(unwrap(res))
