@@ -375,10 +375,12 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
           </div>
           <p class="text-muted form-note">
             <template v-if="can.create">
-              Kosongkan sel bila mapel tidak diajarkan di tingkat itu.
+              Kosongkan sel bila mapel tidak diajarkan di tingkat itu. Tugas mengajar yang sudah ada
+              tidak ikut berubah; selisihnya terlihat di Pembagian Tugas Mengajar.
             </template>
-            Tugas mengajar yang sudah ada tidak ikut berubah; selisihnya terlihat di Pembagian Tugas
-            Mengajar.
+            <template v-else>
+              Selisih dengan tugas mengajar terlihat di Pembagian Tugas Mengajar.
+            </template>
           </p>
         </template>
       </Card>
