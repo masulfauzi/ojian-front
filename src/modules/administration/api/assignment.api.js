@@ -120,6 +120,45 @@ export async function getValidation({ all = false, ...scope } = {}) {
   }
 }
 
+// ---- Realisasi ----
+
+/**
+ * Rencana (JP per minggu × minggu efektif) dan JP jurnal guru yang login, sampai hari ini atau
+ * akhir semester. `byAssignment`: per id penugasan.
+ */
+export async function getMyRealization({ semesterId } = {}) {
+  const data =
+    unwrap(await http.get(`${PATH}/me/realization`, { params: scoped({ semesterId }) })) ?? {}
+  return {
+    until: data.until ?? null,
+    effectiveWeeks: data.effective_weeks ?? 0,
+    plannedHours: data.summary?.planned_hours ?? 0,
+    realizedHours: data.summary?.realized_hours ?? 0,
+    percent: data.summary?.percent ?? 0,
+    byAssignment: Object.fromEntries(
+      (data.items ?? []).map((item) => [
+        item.assignment_id,
+        {
+          plannedHours: item.planned_hours ?? 0,
+          realizedHours: item.realized_hours ?? 0,
+          meetings: item.meetings ?? 0,
+          percent: item.percent ?? 0,
+          scheduledHours: item.scheduled_hours_per_week ?? 0,
+          // match | unscheduled | under | over
+          scheduleStatus: item.schedule_status,
+        },
+      ]),
+    ),
+    // Jurnal pada kelas-mapel yang tidak ditugaskan: tidak masuk hitungan realisasi.
+    unassignedJournals: (data.unassigned_journals ?? []).map((item) => ({
+      class: toClassRef(item.class),
+      subject: toSubjectRef(item.subject),
+      realizedHours: item.realized_hours ?? 0,
+      meetings: item.meetings ?? 0,
+    })),
+  }
+}
+
 // ---- Impor Excel ----
 
 export const downloadImportTemplate = (scope = {}) =>

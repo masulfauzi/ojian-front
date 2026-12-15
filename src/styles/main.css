@@ -3187,6 +3187,16 @@ button.timetable__list-item {
   border-bottom: 1px solid var(--app-border);
 }
 
+.assign-teachers__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.assign-teachers__progress {
+  height: 0.5rem;
+  margin: 0.35rem 0 0.2rem;
+}
+
 .assign-teachers__hours {
   font-weight: 600;
   white-space: nowrap;

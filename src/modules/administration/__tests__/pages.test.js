@@ -710,12 +710,46 @@ describe('Rekap dan beban saya', () => {
         duties: [{ id: 'd1', teacher: SARI, name: 'Wali Kelas X-1', equivalent_hours: 1.5 }],
       },
     }
+    api['/teaching-assignments/me/realization'] = {
+      data: {
+        until: '2026-07-20',
+        effective_weeks: 1.2,
+        summary: { planned_hours: 2.4, realized_hours: 3, percent: 125 },
+        items: [
+          {
+            assignment_id: 'as1',
+            planned_hours: 2.4,
+            realized_hours: 3,
+            meetings: 2,
+            percent: 125,
+            scheduled_hours_per_week: 1,
+            schedule_status: 'under',
+          },
+        ],
+        unassigned_journals: [{ teacher: SARI, class: X2, subject: IND, realized_hours: 4 }],
+      },
+    }
     await open('/my-teaching-load')
+    expect(get).toHaveBeenCalledWith('/teaching-assignments/me/realization', {
+      params: { semester_id: 'sem1' },
+    })
+    expect(byId('my-realization').text()).toContain('125%')
+    expect(byId('realization-as1').text()).toContain('Terlaksana 3 dari 2,4 JP (125%), 2 pertemuan')
+    expect(wrapper.text()).toContain('Di jadwal 1 JP, tugas 2 JP per minggu')
+    expect(byId('my-unassigned').text()).toContain('Bahasa Indonesia X-2 (4 JP)')
     expect(byId('my-teaching').text()).toBe('2')
     expect(byId('my-total').text()).toBe('3,5')
     expect(wrapper.text()).toContain('Di bawah ambang')
     expect(wrapper.text()).toContain('Matematika')
     expect(wrapper.text()).toContain('Wali Kelas X-1')
     expect(button('Tambah')).toBeUndefined()
+
+    // Realisasi gagal: tugas dan total tetap tampil.
+    wrapper.unmount()
+    api['/teaching-assignments/me/realization'] = new ApiError({ status: 500, message: 'Gangguan' })
+    await open('/my-teaching-load')
+    expect(byId('my-total').text()).toBe('3,5')
+    expect(byId('my-realization').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Realisasi JP tidak dapat dimuat: Gangguan')
   })
 })
