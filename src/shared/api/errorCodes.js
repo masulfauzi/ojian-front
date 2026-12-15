@@ -42,6 +42,12 @@ const CODE_INFO = {
   NO_ACTIVE_SEMESTER: { summary: 'Belum ada semester aktif', severity: 'warn' },
   JOURNAL_LOCKED: { summary: 'Jurnal terkunci', severity: 'warn' },
   LEARNING_DOC_LOCKED: { summary: 'Perangkat terkunci', severity: 'warn' },
+  LEARNING_DOC_STATUS_INVALID: { summary: 'Status perangkat sudah berubah', severity: 'warn' },
+  LEARNING_DOC_EMPTY: { summary: 'Belum ada berkas', severity: 'warn' },
+  LEARNING_DOC_NOT_REQUIRED: { summary: 'Bukan kewajiban Anda', severity: 'warn' },
+  LEARNING_DOC_TOO_MANY_FILES: { summary: 'Terlalu banyak berkas', severity: 'warn' },
+  UNSUPPORTED_FILE_TYPE: { summary: 'Jenis berkas tidak didukung', severity: 'warn' },
+  FILE_TOO_LARGE: { summary: 'Berkas terlalu besar', severity: 'warn' },
   RATE_LIMITED: { summary: 'Terlalu banyak permintaan', severity: 'warn' },
 }
 

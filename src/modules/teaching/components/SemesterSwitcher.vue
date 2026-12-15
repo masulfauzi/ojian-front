@@ -7,6 +7,8 @@ defineProps({
   semester: { type: Object, required: true },
   /** Ikon gembok pada tanda semester tidak aktif; matikan bila datanya tetap boleh diubah. */
   inactiveLocked: { type: Boolean, default: true },
+  /** Mis. selama ada perubahan yang belum disimpan. */
+  disabled: { type: Boolean, default: false },
 })
 </script>
 
@@ -19,6 +21,7 @@ defineProps({
       option-value="value"
       placeholder="Pilih semester"
       aria-label="Semester"
+      :disabled="disabled"
       :loading="semester.calendar.loading.value"
       @update:model-value="semester.select"
     />
