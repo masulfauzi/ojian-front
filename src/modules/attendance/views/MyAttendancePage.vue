@@ -11,6 +11,7 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { formatDate } from '@/shared/utils/format'
 import { useCan } from '@/modules/auth'
+import { useProductGuard } from '@/modules/billing'
 import { checkIn, getMyMonthly, getToday } from '../api/attendance.api'
 import CheckInPanel from '../components/CheckInPanel.vue'
 import MonthCalendar from '../components/MonthCalendar.vue'
@@ -22,6 +23,7 @@ import { STATE_CODES } from '../utils/errors'
 const router = useRouter()
 const notify = useNotify()
 const can = useCan('my_attendance')
+const { canWrite } = useProductGuard('learning')
 const canLeaves = useCan('my_leaves')
 
 const today = ref(null)
@@ -89,6 +91,7 @@ async function submit(payload) {
           icon="pi pi-file"
           severity="secondary"
           outlined
+          :disabled="!canWrite"
           @click="router.push({ name: 'my-leaves', query: { new: '1' } })"
         />
       </template>
@@ -148,12 +151,19 @@ async function submit(payload) {
             </div>
 
             <CheckInPanel
-              v-else-if="today.state === 'open' && can.create"
+              v-else-if="today.state === 'open' && can.create && canWrite"
               :require-selfie="today.requireSelfie"
               :geofence-mode="today.geofenceMode"
               :submit="submit"
             />
 
+            <EmptyState
+              v-else-if="today.state === 'open' && can.create"
+              icon="pi pi-lock"
+              title="Presensi belum dapat dikirim"
+              description="Produk Pembelajaran sekolah Anda sedang tidak aktif. Hubungi admin sekolah."
+              data-testid="checkin-locked"
+            />
             <EmptyState
               v-else-if="today.state === 'not_open'"
               icon="pi pi-clock"

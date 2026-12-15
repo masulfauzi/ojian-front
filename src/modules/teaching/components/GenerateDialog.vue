@@ -24,6 +24,8 @@ const props = defineProps({
   /** Admin: pilihan guru (kosong = semua guru yang punya jurnal); null = jadwal sendiri. */
   teacherOptions: { type: Array, default: null },
   canApply: { type: Boolean, default: true },
+  /** false = produk Pembelajaran tidak aktif: pratinjau boleh, menerapkan tidak. */
+  canWrite: { type: Boolean, default: true },
   /** async ({ minOccurrences, teacherIds }) → PreviewResponse */
   preview: { type: Function, required: true },
   /** async ({ minOccurrences, teacherIds }) → GenerateResponse */
@@ -186,7 +188,7 @@ const range = (c) =>
             </Column>
           </DataTable>
         </template>
-        <Message v-if="!canApply" severity="secondary" :closable="false">
+        <Message v-if="!canApply || !canWrite" severity="secondary" :closable="false">
           Anda hanya dapat melihat pratinjau.
         </Message>
       </template>
@@ -198,7 +200,8 @@ const range = (c) =>
           v-if="canApply"
           label="Terapkan"
           icon="pi pi-check"
-          :disabled="!result || loading"
+          :disabled="!canWrite || !result || loading"
+          data-testid="generate-apply"
           :loading="applying"
           @click="runApply"
         />

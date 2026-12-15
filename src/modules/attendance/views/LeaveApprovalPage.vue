@@ -13,6 +13,7 @@ import SelectButton from 'primevue/selectbutton'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import EmptyState from '@/shared/components/EmptyState.vue'
+import NoteDialog from '@/shared/components/NoteDialog.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { DEFAULT_PAGE_SIZE, usePagedList } from '@/shared/composables/usePagedList'
@@ -20,6 +21,7 @@ import { useQueryState, useSearchInput } from '@/shared/composables/useQueryStat
 import { formatDate, formatDateTime } from '@/shared/utils/format'
 import { useCan } from '@/modules/auth'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import {
   approveLeave,
   getLeave,
@@ -29,11 +31,11 @@ import {
   revokeLeave,
 } from '../api/leave.api'
 import LeaveDetail from '../components/LeaveDetail.vue'
-import NoteDialog from '../components/NoteDialog.vue'
 import { useClassOptions } from '../composables/useClassOptions'
 import { LEAVE_STATUSES, leaveStatusOf, leaveTypeLabel } from '../constants'
 
 const can = useCan('attendance_leaves')
+const { canWrite } = useProductGuard('learning')
 const notify = useNotify()
 
 const STATUS_TABS = [
@@ -301,7 +303,14 @@ const range = (l) =>
         />
         <div v-if="detail.status === 'pending' && can.update" class="form-field">
           <label class="form-field__label" for="approve-note">Catatan persetujuan (opsional)</label>
-          <Textarea id="approve-note" v-model="approveNote" rows="2" maxlength="1000" fluid />
+          <Textarea
+            id="approve-note"
+            v-model="approveNote"
+            rows="2"
+            maxlength="1000"
+            :disabled="!canWrite"
+            fluid
+          />
         </div>
       </div>
       <template #footer>
@@ -312,9 +321,18 @@ const range = (l) =>
               icon="pi pi-times"
               severity="danger"
               outlined
+              :disabled="!canWrite || approving"
+              data-testid="leave-reject"
               @click="noteDialog = { visible: true, action: 'reject' }"
             />
-            <Button label="Setujui" icon="pi pi-check" :loading="approving" @click="approve" />
+            <Button
+              label="Setujui"
+              icon="pi pi-check"
+              :disabled="!canWrite"
+              :loading="approving"
+              data-testid="leave-approve"
+              @click="approve"
+            />
           </template>
           <template v-else>
             <Button
@@ -323,6 +341,8 @@ const range = (l) =>
               icon="pi pi-undo"
               severity="danger"
               text
+              :disabled="!canWrite"
+              data-testid="leave-revoke"
               @click="noteDialog = { visible: true, action: 'revoke' }"
             />
             <Button label="Tutup" severity="secondary" outlined @click="detailVisible = false" />

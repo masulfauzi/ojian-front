@@ -15,6 +15,7 @@ import { useQueryState, useSearchInput } from '@/shared/composables/useQueryStat
 import { monthLabel, toISODate } from '@/shared/utils/date'
 import { useCan } from '@/modules/auth'
 import { useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import {
   createJournal,
   deleteJournal,
@@ -39,6 +40,7 @@ const PAGE_SIZE = 50
 const MAX_PERIOD = 12
 
 const can = useCan('my_journals')
+const { canWrite } = useProductGuard('learning')
 const canSchedule = useCan('my_schedule')
 const notify = useNotify()
 const { confirmDelete } = useConfirm()
@@ -205,7 +207,8 @@ const exportVisible = ref(false)
           v-if="can.create"
           label="Tambah jurnal"
           icon="pi pi-plus"
-          :disabled="!semester.id.value"
+          :disabled="!canWrite || !semester.id.value"
+          data-testid="journal-add"
           @click="openForm()"
         />
       </template>
@@ -233,6 +236,7 @@ const exportVisible = ref(false)
               :key="slot.id"
               type="button"
               class="today-slot"
+              :disabled="!canWrite"
               :class="[
                 `tt-color-${subjectColor(slot.subject?.id)}`,
                 { 'is-done': filled.has(slot.id) },
@@ -348,6 +352,7 @@ const exportVisible = ref(false)
                   severity="secondary"
                   text
                   rounded
+                  :disabled="!canWrite"
                   :aria-label="`Ubah jurnal ${journal.journalDate}`"
                   @click="openForm(journal)"
                 />
@@ -358,6 +363,7 @@ const exportVisible = ref(false)
                   severity="danger"
                   text
                   rounded
+                  :disabled="!canWrite"
                   :aria-label="`Hapus jurnal ${journal.journalDate}`"
                   @click="remove(journal)"
                 />

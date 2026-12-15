@@ -30,6 +30,8 @@ const props = defineProps({
   maxPeriod: { type: Number, default: 12 },
   canUpdate: { type: Boolean, default: true },
   canDelete: { type: Boolean, default: false },
+  /** false = produk Pembelajaran tidak aktif: slot hanya dapat dilihat. */
+  canWrite: { type: Boolean, default: true },
   submit: { type: Function, required: true },
   remove: { type: Function, default: null },
 })
@@ -37,7 +39,8 @@ const emit = defineEmits(['removed'])
 const notify = useNotify()
 
 const isEdit = computed(() => Boolean(props.entry))
-const readonly = computed(() => isEdit.value && !props.canUpdate)
+const locked = computed(() => isEdit.value && !props.canUpdate)
+const readonly = computed(() => locked.value || !props.canWrite)
 const form = useForm({ validationSchema: toTypedSchema(slotSchema) })
 const applyServerErrors = useServerErrors(form, {
   statusFields: { 409: fieldForCode, 422: fieldForCode },
@@ -193,16 +196,19 @@ async function doRemove() {
           icon="pi pi-trash"
           severity="danger"
           text
-          :disabled="form.isSubmitting.value"
+          :disabled="!canWrite || form.isSubmitting.value"
+          data-testid="slot-remove"
           @click="doRemove"
         />
         <Button label="Batal" severity="secondary" outlined @click="visible = false" />
         <Button
-          v-if="!readonly"
+          v-if="!locked"
           type="submit"
           form="slot-form"
           :label="isEdit ? 'Simpan' : 'Tambah'"
           icon="pi pi-check"
+          :disabled="!canWrite"
+          data-testid="slot-save"
           :loading="form.isSubmitting.value"
         />
       </div>

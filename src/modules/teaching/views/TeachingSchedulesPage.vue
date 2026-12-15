@@ -11,6 +11,7 @@ import { useNotify } from '@/shared/composables/useNotify'
 import { useQueryState } from '@/shared/composables/useQueryState'
 import { useCan } from '@/modules/auth'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import { useTeacherOptions } from '@/modules/classroom'
 import { getJournalSettings } from '../api/journal.api'
 import {
@@ -31,6 +32,7 @@ import { useWorkingSemester } from '../composables/useWorkingSemester'
 import { isoDay } from '../utils/timetable'
 
 const can = useCan('teaching_schedules')
+const { canWrite } = useProductGuard('learning')
 const canSettings = useCan('journal_settings')
 const notify = useNotify()
 const { ask } = useConfirm()
@@ -158,7 +160,8 @@ const generateVisible = ref(false)
           v-if="can.create"
           label="Tambah slot"
           icon="pi pi-plus"
-          :disabled="!semester.id.value"
+          :disabled="!canWrite || !semester.id.value"
+          data-testid="slot-add"
           @click="openSlot()"
         />
       </template>
@@ -246,6 +249,7 @@ const generateVisible = ref(false)
       :max-period="settings.maxPeriod"
       :can-update="can.update"
       :can-delete="can.delete"
+      :can-write="canWrite"
       :submit="saveSlot"
       :remove="removeSlot"
     />
@@ -254,6 +258,7 @@ const generateVisible = ref(false)
       :default-min="settings.scheduleMinOccurrences"
       :teacher-options="teachers.teachers.value"
       :can-apply="can.create"
+      :can-write="canWrite"
       :preview="(values) => previewGenerate(values, scope())"
       :apply="(values) => generate(values, scope())"
       @applied="load"

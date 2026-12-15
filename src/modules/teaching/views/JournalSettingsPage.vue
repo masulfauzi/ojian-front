@@ -14,16 +14,18 @@ import { useQueryState } from '@/shared/composables/useQueryState'
 import { useServerErrors } from '@/shared/composables/useServerErrors'
 import { useCan } from '@/modules/auth'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import { getJournalSettings, updateJournalSettings } from '../api/journal.api'
 import { journalSettingsSchema } from '../schemas/teaching.schema'
 
 const can = useCan('journal_settings')
+const { canWrite } = useProductGuard('learning')
 const notify = useNotify()
 
 const { query, update } = useQueryState({ school_id: { type: 'string' } })
 const school = useSchoolContext({ query, update })
 const scope = () => ({ schoolId: school.scopeId.value })
-const readonly = computed(() => !can.value.update)
+const readonly = computed(() => !can.value.update || !canWrite.value)
 
 const settings = ref(null)
 const loadError = ref(null)
@@ -63,14 +65,15 @@ const onSubmit = form.handleSubmit(async (values) => {
       title="Pengaturan Jurnal"
       description="Jam pelajaran, batas waktu ubah jurnal, pembentukan jadwal, dan tanda tangan laporan"
     >
-      <template v-if="settings && !readonly" #actions>
+      <template v-if="settings && can.update" #actions>
         <Button
           type="submit"
           form="journal-settings"
           label="Simpan"
           icon="pi pi-check"
           :loading="form.isSubmitting.value"
-          :disabled="!form.meta.value.dirty"
+          :disabled="readonly || !form.meta.value.dirty"
+          data-testid="journal-settings-save"
         />
       </template>
     </PageHeader>

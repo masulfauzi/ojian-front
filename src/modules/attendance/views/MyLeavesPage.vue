@@ -16,6 +16,7 @@ import { useQueryState } from '@/shared/composables/useQueryState'
 import { toISODate } from '@/shared/utils/date'
 import { formatDate } from '@/shared/utils/format'
 import { useCan } from '@/modules/auth'
+import { useProductGuard } from '@/modules/billing'
 import {
   cancelLeave,
   createLeave,
@@ -31,6 +32,7 @@ import { leaveStatusOf, leaveTypeLabel } from '../constants'
 const route = useRoute()
 const router = useRouter()
 const can = useCan('my_leaves')
+const { canWrite } = useProductGuard('learning')
 const notify = useNotify()
 const { ask } = useConfirm()
 
@@ -52,7 +54,7 @@ const formVisible = ref(false)
 onMounted(() => {
   // Dari tombol "Ajukan izin" di halaman presensi.
   if (route.query.new && can.value.create) {
-    formVisible.value = true
+    formVisible.value = canWrite.value
     router.replace({ query: { ...route.query, new: undefined } })
   }
 })
@@ -112,6 +114,8 @@ const range = (l) =>
           v-if="can.create"
           label="Ajukan izin"
           icon="pi pi-plus"
+          :disabled="!canWrite"
+          data-testid="leave-add"
           @click="formVisible = true"
         />
       </template>
@@ -208,6 +212,8 @@ const range = (l) =>
             icon="pi pi-times"
             severity="danger"
             text
+            :disabled="!canWrite"
+            data-testid="leave-cancel"
             @click="cancel"
           />
           <Button label="Tutup" severity="secondary" outlined @click="detailVisible = false" />

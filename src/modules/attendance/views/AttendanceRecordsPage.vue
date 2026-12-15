@@ -14,6 +14,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import EmptyState from '@/shared/components/EmptyState.vue'
+import NoteDialog from '@/shared/components/NoteDialog.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { usePagedList } from '@/shared/composables/usePagedList'
@@ -22,6 +23,7 @@ import { fromISODate, toISODate } from '@/shared/utils/date'
 import { formatDate } from '@/shared/utils/format'
 import { useCan } from '@/modules/auth'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import {
   correctRecord,
   deleteRecord,
@@ -30,7 +32,6 @@ import {
   listUnassignedStudents,
 } from '../api/attendance.api'
 import CorrectionDialog from '../components/CorrectionDialog.vue'
-import NoteDialog from '../components/NoteDialog.vue'
 import { useClassOptions } from '../composables/useClassOptions'
 import { RECORD_STATUS_FILTERS, SOURCE_LABELS, attendanceStatusOf } from '../constants'
 import { wallTime } from '../utils/calendar'
@@ -38,6 +39,7 @@ import { wallTime } from '../utils/calendar'
 const PAGE_SIZE = 25
 
 const can = useCan('attendance_records')
+const { canWrite } = useProductGuard('learning')
 const canClasses = useCan('classes')
 const notify = useNotify()
 
@@ -268,6 +270,7 @@ async function openSelfie(item) {
                       severity="secondary"
                       text
                       rounded
+                      :disabled="!canWrite"
                       :aria-label="`${data.status ? 'Koreksi' : 'Tambah'} presensi ${data.name}`"
                       @click="openCorrection(data)"
                     />
@@ -278,6 +281,7 @@ async function openSelfie(item) {
                       severity="danger"
                       text
                       rounded
+                      :disabled="!canWrite"
                       :aria-label="`Hapus presensi ${data.name}`"
                       @click="openDelete(data)"
                     />

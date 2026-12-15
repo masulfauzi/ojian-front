@@ -9,6 +9,7 @@ import { useNotify } from '@/shared/composables/useNotify'
 import { useQueryState } from '@/shared/composables/useQueryState'
 import { useCan } from '@/modules/auth'
 import { useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import {
   createMySlot,
   deleteMySlot,
@@ -29,6 +30,7 @@ import { isoDay } from '../utils/timetable'
 const MAX_PERIOD = 12
 
 const can = useCan('my_schedule')
+const { canWrite } = useProductGuard('learning')
 const notify = useNotify()
 const { ask } = useConfirm()
 
@@ -110,7 +112,8 @@ const generateVisible = ref(false)
           v-if="can.create"
           label="Tambah slot"
           icon="pi pi-plus"
-          :disabled="!semester.id.value"
+          :disabled="!canWrite || !semester.id.value"
+          data-testid="slot-add"
           @click="openSlot()"
         />
       </template>
@@ -164,12 +167,14 @@ const generateVisible = ref(false)
       :max-period="MAX_PERIOD"
       :can-update="can.update"
       :can-delete="can.delete"
+      :can-write="canWrite"
       :submit="saveSlot"
       :remove="removeSlot"
     />
     <GenerateDialog
       v-model:visible="generateVisible"
       :can-apply="can.create"
+      :can-write="canWrite"
       :preview="(values) => previewMyGenerate(values, scope())"
       :apply="(values) => generateMy(values, scope())"
       @applied="load"

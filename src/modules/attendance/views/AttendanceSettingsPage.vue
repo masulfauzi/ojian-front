@@ -22,11 +22,13 @@ import { timezoneAbbr } from '@/shared/constants/timezones'
 import { formatDateTime } from '@/shared/utils/format'
 import { useCan } from '@/modules/auth'
 import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import { useProductGuard } from '@/modules/billing'
 import { getSettings, updateSettings } from '../api/attendance.api'
 import { GEOFENCE_MODES, WEEKDAYS } from '../constants'
 import { settingsSchema } from '../schemas/attendance.schema'
 
 const can = useCan('attendance_settings')
+const { canWrite } = useProductGuard('learning')
 const canSchools = useCan('schools')
 const notify = useNotify()
 const geo = useGeolocation()
@@ -34,7 +36,7 @@ const geo = useGeolocation()
 const { query, update } = useQueryState({ school_id: { type: 'string' } })
 const school = useSchoolContext({ query, update })
 const scope = () => ({ schoolId: school.scopeId.value })
-const readonly = computed(() => !can.value.update)
+const readonly = computed(() => !can.value.update || !canWrite.value)
 
 const settings = ref(null)
 const loadError = ref(null)
@@ -130,12 +132,12 @@ const onSubmit = form.handleSubmit(async (values) => {
       title="Pengaturan Presensi"
       description="Jam presensi, hari sekolah, selfie, lokasi, dan aturan izin"
     >
-      <template v-if="settings && !readonly" #actions>
+      <template v-if="settings && can.update" #actions>
         <Button
           label="Batalkan perubahan"
           severity="secondary"
           text
-          :disabled="!form.meta.value.dirty || form.isSubmitting.value"
+          :disabled="readonly || !form.meta.value.dirty || form.isSubmitting.value"
           @click="form.resetForm({ values: toValues(settings) })"
         />
         <Button
@@ -144,7 +146,8 @@ const onSubmit = form.handleSubmit(async (values) => {
           label="Simpan"
           icon="pi pi-check"
           :loading="form.isSubmitting.value"
-          :disabled="!form.meta.value.dirty"
+          :disabled="readonly || !form.meta.value.dirty"
+          data-testid="attendance-settings-save"
         />
       </template>
     </PageHeader>
@@ -169,7 +172,7 @@ const onSubmit = form.handleSubmit(async (values) => {
       @submit="onSubmit"
     >
       <div class="question-form__main form-stack">
-        <Message v-if="readonly" severity="secondary" :closable="false" icon="pi pi-lock">
+        <Message v-if="!can.update" severity="secondary" :closable="false" icon="pi pi-lock">
           Anda hanya dapat melihat pengaturan ini.
         </Message>
 

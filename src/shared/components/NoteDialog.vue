@@ -5,7 +5,8 @@ import Dialog from 'primevue/dialog'
 import Textarea from 'primevue/textarea'
 import { useNotify } from '@/shared/composables/useNotify'
 
-// Konfirmasi dengan catatan/alasan (tolak izin, batalkan persetujuan, hapus presensi).
+// Konfirmasi dengan catatan/alasan (tolak izin, hapus presensi, nonaktifkan sekolah, void invoice).
+// Slot default: penjelasan akibat tindakan di atas isian.
 const visible = defineModel('visible', { type: Boolean, default: false })
 const props = defineProps({
   header: { type: String, required: true },
@@ -16,6 +17,7 @@ const props = defineProps({
   confirmLabel: { type: String, default: 'Simpan' },
   confirmIcon: { type: String, default: 'pi pi-check' },
   danger: { type: Boolean, default: false },
+  maxlength: { type: Number, default: 1000 },
   /** async (note) → void; melempar ApiError. */
   submit: { type: Function, required: true },
   /** Nama field error backend untuk catatan (mis. 'note' atau 'reason'). */
@@ -63,6 +65,7 @@ async function save() {
   >
     <div class="form-stack">
       <p v-if="message" class="text-muted">{{ message }}</p>
+      <slot />
       <div class="form-field">
         <label class="form-field__label" for="note-dialog-text">
           {{ label }}<span v-if="required" class="form-field__required" aria-hidden="true">*</span>
@@ -71,7 +74,7 @@ async function save() {
           id="note-dialog-text"
           v-model="note"
           rows="3"
-          maxlength="1000"
+          :maxlength="maxlength"
           :placeholder="placeholder"
           :invalid="!!error"
           autofocus
@@ -94,6 +97,7 @@ async function save() {
           :icon="confirmIcon"
           :severity="danger ? 'danger' : undefined"
           :loading="saving"
+          data-testid="note-confirm"
           @click="save"
         />
       </div>
