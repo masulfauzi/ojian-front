@@ -11,6 +11,7 @@ import { useNotify } from '@/shared/composables/useNotify'
 import { formatZonedRange } from '@/shared/utils/zonedTime'
 import { listMyExams, startExam } from '../api/myexam.api'
 import StartExamDialog from '../components/StartExamDialog.vue'
+import { isEventNotActive, startErrorMessage } from '../utils/startError'
 
 const router = useRouter()
 const notify = useNotify()
@@ -67,7 +68,7 @@ async function resume(exam) {
     const attempt = await startExam(exam.scheduleId)
     goAttempt(attempt.id)
   } catch (error) {
-    notify.error(error)
+    notify.error(isEventNotActive(error) ? startErrorMessage(error) : error)
   }
 }
 </script>

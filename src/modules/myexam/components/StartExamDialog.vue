@@ -5,6 +5,7 @@ import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import { formatZoned } from '@/shared/utils/zonedTime'
+import { isEventNotActive, startErrorMessage } from '../utils/startError'
 
 // Konfirmasi mulai ujian (+ token bila jadwal memakai token). Waktu berjalan sejak mulai.
 const visible = defineModel('visible', { type: Boolean, default: false })
@@ -17,11 +18,14 @@ const props = defineProps({
 const token = ref('')
 const error = ref('')
 const starting = ref(false)
+// Penolakan karena event bukan kesalahan token: ditampilkan sebagai pemberitahuan terpisah.
+const blocked = ref('')
 
 watch(visible, (open) => {
   if (!open) return
   token.value = ''
   error.value = ''
+  blocked.value = ''
 })
 
 async function start() {
@@ -34,11 +38,8 @@ async function start() {
   try {
     await props.submit(token.value)
   } catch (err) {
-    error.value =
-      err.fieldErrors?.token ??
-      (err.status === 429
-        ? 'Terlalu banyak percobaan token salah. Tunggu satu menit.'
-        : err.message)
+    if (isEventNotActive(err)) blocked.value = startErrorMessage(err)
+    else error.value = startErrorMessage(err)
   } finally {
     starting.value = false
   }
@@ -61,7 +62,10 @@ async function start() {
         <dt>Ditutup</dt>
         <dd>{{ formatZoned(exam.endsAt, exam.timezone) }}</dd>
       </dl>
-      <Message severity="info" :closable="false">
+      <Message v-if="blocked" severity="error" :closable="false" data-testid="start-blocked">
+        {{ blocked }}
+      </Message>
+      <Message v-else severity="info" :closable="false">
         Waktu mulai berjalan saat Anda menekan <strong>Mulai</strong> dan tidak berhenti walau
         halaman ditutup. Jawaban tersimpan otomatis.
       </Message>
@@ -87,7 +91,13 @@ async function start() {
     <template #footer>
       <div class="dialog-footer">
         <Button label="Batal" severity="secondary" outlined @click="visible = false" />
-        <Button label="Mulai" icon="pi pi-play" :loading="starting" @click="start" />
+        <Button
+          label="Mulai"
+          icon="pi pi-play"
+          :loading="starting"
+          :disabled="Boolean(blocked)"
+          @click="start"
+        />
       </div>
     </template>
   </Dialog>
