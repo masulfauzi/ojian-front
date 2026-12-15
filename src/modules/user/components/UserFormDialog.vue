@@ -17,7 +17,14 @@ import { PASSWORD_MAX, PASSWORD_MIN } from '@/shared/schemas/common'
 import { listRoleOptions } from '@/modules/role'
 import { SchoolSelect } from '@/modules/school'
 import { createUserSchema, updateUserSchema } from '../schemas/user.schema'
-import { assignableRoles, hasAdminRole, hasStudentRole, keepAvailable } from '../utils/roles'
+import {
+  assignableRoles,
+  hasAdminRole,
+  hasStudentRole,
+  keepAvailable,
+  leaderWithoutTeacher,
+  roleDescription,
+} from '../utils/roles'
 
 const visible = defineModel('visible', { type: Boolean, default: false })
 
@@ -86,13 +93,15 @@ const needsEmail = computed(() => hasAdminRole(selectedCodes.value))
 const usernameHint = computed(() =>
   hasStudentRole(selectedCodes.value)
     ? 'Siswa wajib memakai NISN 10 digit sebagai username.'
-    : 'Unik di seluruh platform. Siswa wajib NISN 10 digit; guru boleh NIP atau nama login.',
+    : 'Unik di seluruh platform. Siswa wajib NISN 10 digit; guru dan pimpinan boleh NIP atau nama login.',
 )
 
-// Role default dipilih dari role yang dicentang.
-const defaultRoleOptions = computed(() =>
+const selectedRoles = computed(() =>
   roleOptions.value.filter((role) => (form.values.roleIds ?? []).includes(role.id)),
 )
+const describedRoles = computed(() => selectedRoles.value.filter(roleDescription))
+
+// Role default dipilih dari role yang dicentang.
 watch(
   () => form.values.roleIds,
   (roleIds) => {
@@ -208,11 +217,32 @@ const onSubmit = form.handleSubmit(async (values) => {
         :loading="rolesLoading"
         placeholder="Pilih role"
         required
-      />
+      >
+        <template #option="{ option }">
+          <div class="cell-stack">
+            <span>{{ option.name }}</span>
+            <small class="text-muted role-option__text">{{ roleDescription(option) }}</small>
+          </div>
+        </template>
+        <ul v-if="describedRoles.length" class="plain-list" data-testid="role-descriptions">
+          <li v-for="role in describedRoles" :key="role.id">
+            <small class="form-field__hint"
+              ><strong>{{ role.name }}</strong
+              >: {{ roleDescription(role) }}</small
+            >
+          </li>
+        </ul>
+        <small
+          v-if="leaderWithoutTeacher(selectedCodes)"
+          class="form-field__hint"
+          data-testid="leader-teacher-hint"
+          >Bila juga mengajar, tambahkan role Guru agar bisa diberi tugas mengajar.</small
+        >
+      </FormMultiSelect>
       <FormSelect
         name="defaultRoleId"
         label="Role default"
-        :options="defaultRoleOptions"
+        :options="selectedRoles"
         option-label="name"
         option-value="id"
         placeholder="Role pertama"

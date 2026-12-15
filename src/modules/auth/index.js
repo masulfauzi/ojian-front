@@ -8,6 +8,9 @@ export {
   ROLE_SCHOOL_ADMIN,
   ROLE_TEACHER,
   ROLE_STUDENT,
+  ROLE_PRINCIPAL,
+  ROLE_VICE_PRINCIPAL_CURRICULUM,
   SYSTEM_ROLE_CODES,
+  systemRoleLabel,
 } from '@/shared/constants/roles'
 export { default as ImpersonationBanner } from './components/ImpersonationBanner.vue'

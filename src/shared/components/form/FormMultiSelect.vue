@@ -37,6 +37,11 @@ const { value, errorMessage, handleBlur } = useField(() => props.name)
       :show-toggle-all="false"
       fluid
       @blur="handleBlur"
-    />
+    >
+      <template v-if="$slots.option" #option="slotProps">
+        <slot name="option" v-bind="slotProps" />
+      </template>
+    </MultiSelect>
+    <slot />
   </FormField>
 </template>

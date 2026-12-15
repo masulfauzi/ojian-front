@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { assignableRoles, keepAvailable, loginIdentityIssues } from '../utils/roles'
+import { SYSTEM_ROLE_CODES } from '@/modules/auth'
+import {
+  assignableRoles,
+  keepAvailable,
+  leaderWithoutTeacher,
+  loginIdentityIssues,
+  roleDescription,
+} from '../utils/roles'
 
 const roles = [
   { id: 'sa', code: 'super_admin', schoolId: null },
@@ -54,9 +61,33 @@ describe('loginIdentityIssues', () => {
     ).toEqual(['username', 'email'])
   })
 
+  it('Kepala Sekolah dan Wakasek: NIP atau nama login, email opsional', () => {
+    for (const code of ['principal', 'vice_principal_curriculum'])
+      expect(
+        loginIdentityIssues({ roleCodes: [code], username: '196801011990031001', email: null }),
+      ).toEqual({})
+  })
+
   it('guru dan role kustom tidak terkena aturan', () => {
     expect(
       loginIdentityIssues({ roleCodes: ['teacher', 'wali_kelas'], username: 'guru', email: null }),
     ).toEqual({})
+  })
+})
+
+describe('roleDescription', () => {
+  it('setiap role sistem punya keterangan; role kustom memakai deskripsinya', () => {
+    for (const code of SYSTEM_ROLE_CODES) expect(roleDescription({ code }), code).toBeTruthy()
+    const custom = { code: 'wali_kelas', schoolId: 's1', description: 'Wali kelas' }
+    expect(roleDescription(custom)).toBe('Wali kelas')
+    expect(roleDescription({ ...custom, description: null })).toBe('')
+  })
+})
+
+describe('leaderWithoutTeacher', () => {
+  it('pimpinan tanpa role Guru tidak bisa diberi tugas mengajar', () => {
+    expect(leaderWithoutTeacher(['principal'])).toBe(true)
+    expect(leaderWithoutTeacher(['vice_principal_curriculum', 'teacher'])).toBe(false)
+    expect(leaderWithoutTeacher(['school_admin'])).toBe(false)
   })
 })

@@ -8,7 +8,7 @@ import { http } from '@/shared/api/http'
 import { seriousViolations } from '@/shared/testing/axe'
 import { useAuthStore } from '@/modules/auth'
 import { toLog, toLogParams } from '../api/auditlog.api'
-import { actionLabel, actionOptions, actorLabel } from '../constants'
+import { actionLabel, actionOptions, actorLabel, roleLabel } from '../constants'
 import routes from '../routes'
 import { EMPTY, NOT_RECORDED, describeChanges, summarize } from '../utils/changes'
 
@@ -50,6 +50,12 @@ describe('parameter daftar', () => {
     ])
     expect(actionLabel('baru.aksi')).toBe('baru.aksi')
     expect(actorLabel({ actorName: null, actorRole: 'system' })).toBe('Sistem')
+    expect(['principal', 'vice_principal_curriculum', 'system', 'piket'].map(roleLabel)).toEqual([
+      'Kepala Sekolah',
+      'Wakasek Kurikulum',
+      'Sistem',
+      'piket',
+    ])
   })
 })
 

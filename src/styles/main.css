@@ -3616,3 +3616,8 @@ button.timetable__list-item {
     height: 2.75rem;
   }
 }
+
+.role-option__text {
+  max-width: 26rem;
+  white-space: normal;
+}

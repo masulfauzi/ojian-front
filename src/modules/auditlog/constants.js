@@ -1,3 +1,5 @@
+import { systemRoleLabel } from '@/shared/constants/roles'
+
 // Aksi yang dicatat backend (pencarian `audit.Entry` di internal/modules), dikelompokkan per entitas.
 export const ENTITIES = [
   {
@@ -129,14 +131,7 @@ export const actionOptions = (entityType) =>
 /** Aksi yang hanya terjadi di tingkat platform (tanpa sekolah): tidak ada di audit log sekolah. */
 export const PLATFORM_ENTITIES = ['plan', 'payment_instructions']
 
-const ROLES = {
-  super_admin: 'Super admin platform',
-  school_admin: 'Admin sekolah',
-  teacher: 'Guru',
-  student: 'Siswa',
-  system: 'Sistem',
-}
-export const roleLabel = (code) => ROLES[code] ?? code
+export const roleLabel = (code) => (code === 'system' ? 'Sistem' : systemRoleLabel(code))
 
 /** Nama pelaku; aksi sistem (job berkala) tidak punya pengguna. */
 export const actorLabel = (log) =>
