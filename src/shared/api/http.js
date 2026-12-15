@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { normalizeError } from './errors'
+import { reportApiError } from './errorCodes'
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3004/api/v1'
 
@@ -12,16 +13,33 @@ const authHandlers = {
   refreshTokens: () => Promise.reject(new Error('refreshTokens belum dipasang')),
   /** Dipanggil sekali ketika refresh gagal: bersihkan sesi dan arahkan ke login. */
   onUnauthorized: () => {},
+  /**
+   * Apakah token saat ini boleh diperbarui lewat refresh. False untuk token impersonasi
+   * (tanpa refresh token): 401 tidak memicu refresh, melainkan `onTokenRejected`.
+   */
+  canRefresh: () => true,
+  /** Dipanggil sekali ketika 401 diterima untuk token yang tidak boleh di-refresh. */
+  onTokenRejected: () => Promise.resolve(),
 }
 
 export function setAuthHandlers(handlers = {}) {
   Object.assign(authHandlers, handlers)
 }
 
+// Pendengar setiap ApiError (setelah normalisasi), mis. untuk memuat ulang status produk saat
+// PRODUCT_INACTIVE. Diisi dari `app/bootstrap.js`.
+let apiErrorListener = () => {}
+
+export function setApiErrorListener(listener) {
+  apiErrorListener = typeof listener === 'function' ? listener : () => {}
+}
+
 /**
  * Opsi tambahan per request (di luar opsi axios):
  * - `skipAuth`: jangan kirim header Authorization.
  * - `skipAuthRefresh`: jangan coba refresh token saat response 401 (login, refresh).
+ * - `skipErrorNotice`: jangan tampilkan toast terpusat untuk kode error global
+ *   (mis. PRODUCT_INACTIVE); view menangani sendiri.
  */
 export const http = axios.create({
   baseURL: API_BASE_URL,
@@ -35,12 +53,43 @@ http.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`
   // Ingat token yang dipakai agar bisa tahu apakah token sudah diganti request lain.
   config._sentToken = token ?? null
+  // Token impersonasi tidak boleh di-refresh; request ini juga tidak boleh diulang dengan token
+  // lain (mis. token platform setelah impersonasi berakhir).
+  config._noRefresh = Boolean(token) && !authHandlers.canRefresh()
   return config
 })
 
 // Satu promise refresh bersama: bila beberapa request gagal 401 bersamaan, hanya satu
 // request refresh yang dikirim dan semuanya menunggu hasil yang sama.
 let refreshPromise = null
+
+let rejectedPromise = null
+
+/** Satu penanganan bersama untuk 401 pada token yang tidak boleh di-refresh (impersonasi). */
+function tokenRejectedOnce() {
+  if (!rejectedPromise) {
+    rejectedPromise = Promise.resolve()
+      .then(() => authHandlers.onTokenRejected())
+      .catch(() => {})
+      .finally(() => {
+        rejectedPromise = null
+      })
+  }
+  return rejectedPromise
+}
+
+/** Normalisasi error, laporkan ke penanganan terpusat, lalu tolak promise. */
+function rejectWith(error) {
+  const apiError = normalizeError(error)
+  const config = error?.config
+  reportApiError(apiError, { silent: Boolean(config?.skipErrorNotice) })
+  try {
+    apiErrorListener(apiError, config)
+  } catch {
+    // Pendengar tidak boleh menggagalkan request.
+  }
+  return Promise.reject(apiError)
+}
 
 function refreshOnce() {
   if (!refreshPromise) {
@@ -65,9 +114,16 @@ http.interceptors.response.use(
     const canRefresh =
       error?.response?.status === 401 && config && !config.skipAuthRefresh && !config._retried
 
-    if (!canRefresh) return Promise.reject(normalizeError(error))
+    if (!canRefresh) return rejectWith(error)
 
     config._retried = true
+
+    // Token impersonasi tidak pernah di-refresh: kedaluwarsa/dihentikan → pulihkan sesi platform.
+    if (config._noRefresh) {
+      // Hanya bila token yang ditolak masih token aktif (bukan token lama yang sudah diganti).
+      if (config._sentToken === authHandlers.getAccessToken()) await tokenRejectedOnce()
+      return rejectWith(error)
+    }
 
     // Token sudah diganti oleh refresh lain selama request ini berjalan: cukup ulangi.
     const currentToken = authHandlers.getAccessToken()
@@ -77,7 +133,7 @@ http.interceptors.response.use(
       try {
         await refreshOnce()
       } catch {
-        return Promise.reject(normalizeError(error))
+        return rejectWith(error)
       }
     }
     return http(config)
