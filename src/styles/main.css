@@ -2979,3 +2979,62 @@ button.timetable__list-item {
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   gap: 0.6rem 1rem;
 }
+
+/* ---------- Langganan & tagihan ---------- */
+
+.product-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+}
+
+/* Tombol sejajar di dasar kartu walau panjang isinya berbeda. */
+.product-card .p-card-body {
+  height: 100%;
+}
+
+.product-card .p-card-content {
+  flex: 1;
+}
+
+.product-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.product-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.product-card__body p {
+  margin: 0;
+}
+
+.product-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.copy-value {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-notes {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.invoice-total {
+  margin: 1rem 0 0;
+  font-size: 1.1rem;
+  text-align: right;
+}
