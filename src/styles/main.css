@@ -3038,3 +3038,195 @@ button.timetable__list-item {
   font-size: 1.1rem;
   text-align: right;
 }
+
+/* ---------- Administrasi: struktur kurikulum & pembagian tugas ---------- */
+
+.assign-scroll {
+  max-height: 75vh;
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+/* border-collapse: collapse menghilangkan garis pada sel sticky. */
+.assign-matrix,
+.curriculum-grid {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.assign-matrix :where(th, td),
+.curriculum-grid :where(th, td) {
+  padding: 0.35rem;
+  border-right: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
+  vertical-align: top;
+}
+
+.assign-matrix thead th,
+.curriculum-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.6rem 0.5rem;
+  background: var(--p-surface-50);
+  font-size: 0.85rem;
+}
+
+.assign-matrix .assign-matrix__class,
+.curriculum-grid .curriculum-grid__subject {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 0.6rem 0.75rem;
+  background: var(--p-surface-50);
+  text-align: left;
+}
+
+.assign-matrix thead .assign-matrix__class,
+.curriculum-grid thead .curriculum-grid__subject {
+  z-index: 3;
+}
+
+.assign-matrix thead th:not(.assign-matrix__class) {
+  min-width: 9.5rem;
+}
+
+.assign-matrix td {
+  height: 1px;
+}
+
+.assign-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-left: 4px solid var(--cell-accent, var(--app-border));
+  border-radius: 0.35rem;
+  color: var(--app-text);
+  background: var(--cell-bg, transparent);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assign-cell:hover,
+.assign-cell:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 1px;
+}
+
+.assign-cell__status {
+  font-weight: 600;
+}
+
+.assign-cell__hours,
+.assign-cell.is-empty {
+  color: var(--app-text-muted);
+}
+
+:where(.assign-cell, .assign-legend li).is-complete {
+  --cell-accent: var(--p-green-600);
+  --cell-bg: var(--p-green-50);
+}
+
+:where(.assign-cell, .assign-legend li).is-unassigned {
+  --cell-accent: var(--p-red-500);
+  --cell-bg: var(--p-red-50);
+}
+
+:where(.assign-cell, .assign-legend li).is-under {
+  --cell-accent: var(--p-amber-500);
+  --cell-bg: var(--p-amber-50);
+}
+
+:where(.assign-cell, .assign-legend li).is-over {
+  --cell-accent: var(--p-fuchsia-600);
+  --cell-bg: var(--p-fuchsia-50);
+}
+
+:where(.assign-cell, .assign-legend li).is-no_allocation {
+  --cell-accent: var(--p-sky-500);
+  --cell-bg: var(--p-sky-50);
+}
+
+.assign-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  list-style: none;
+}
+
+.assign-legend li {
+  padding: 0.2rem 0.5rem;
+  border-left: 4px solid var(--cell-accent);
+  border-radius: 0.35rem;
+  background: var(--cell-bg);
+}
+
+.assign-teachers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assign-teachers li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.assign-teachers__hours {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.curriculum-grid td {
+  min-width: 6.5rem;
+  text-align: center;
+}
+
+.curriculum-grid__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.curriculum-grid__cell .p-inputtext {
+  width: 4.5rem;
+  text-align: center;
+}
+
+.curriculum-grid td.is-changed {
+  background: var(--p-amber-50);
+}
+
+.curriculum-grid tfoot td {
+  padding: 0.6rem;
+  font-weight: 600;
+}
+
+@media (width < 576px) {
+  .assign-matrix .assign-matrix__class {
+    padding: 0.6rem 0.4rem;
+  }
+
+  .assign-matrix thead th:not(.assign-matrix__class) {
+    min-width: 8.5rem;
+  }
+
+  .curriculum-grid .curriculum-grid__subject {
+    max-width: 9rem;
+  }
+}
