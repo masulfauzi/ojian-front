@@ -198,7 +198,7 @@ async function download(file) {
         </Message>
 
         <section class="form-stack">
-          <h3 class="form-section-title">Berkas ({{ files.length }}/{{ MAX_FILES }})</h3>
+          <h2 class="form-section-title">Berkas ({{ files.length }}/{{ MAX_FILES }})</h2>
           <p v-if="!files.length" class="text-muted">Belum ada berkas.</p>
           <ul v-else class="doc-files" data-testid="doc-files">
             <li v-for="file in files" :key="file.id">

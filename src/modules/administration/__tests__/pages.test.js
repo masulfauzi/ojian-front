@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { ApiError } from '@/shared/api/errors'
 import { http } from '@/shared/api/http'
+import { seriousViolations } from '@/shared/testing/axe'
 import * as downloads from '@/shared/utils/download'
 import { useAuthStore } from '@/modules/auth'
 import { useProductStore } from '@/modules/billing'
@@ -362,6 +363,7 @@ describe('Pembagian Tugas Mengajar', () => {
       },
     }
     await open('/teaching-assignments?view=validation')
+    expect(await seriousViolations(document.body)).toEqual([])
     expect(byId('validation-complete').text()).toBe('1')
     expect(byId('validation-no_allocation').text()).toBe('0')
     expect(wrapper.text()).toContain('Kurang 2 JP')
@@ -753,6 +755,7 @@ describe('Rekap dan beban saya', () => {
 
   it('penanda di bawah/sesuai/di atas ambang; filter status', async () => {
     await open('/workload-recap')
+    expect(await seriousViolations(document.body)).toEqual([])
     const rows = wrapper.findAll('tbody tr').map((r) => r.text())
     expect(rows[0]).toContain('Di bawah ambang')
     expect(rows[1]).toContain('Sesuai')
@@ -829,6 +832,7 @@ describe('Rekap dan beban saya', () => {
       },
     }
     await open('/my-teaching-load')
+    expect(await seriousViolations(document.body)).toEqual([])
     expect(get).toHaveBeenCalledWith('/teaching-assignments/me/realization', {
       params: { semester_id: 'sem1' },
     })
@@ -850,5 +854,18 @@ describe('Rekap dan beban saya', () => {
     expect(byId('my-total').text()).toBe('3,5')
     expect(byId('my-realization').exists()).toBe(false)
     expect(wrapper.text()).toContain('Realisasi JP tidak dapat dimuat: Gangguan')
+  })
+})
+
+describe('aksesibilitas (axe)', () => {
+  it.each([
+    '/curriculum-structure',
+    '/teaching-assignments',
+    '/teaching-assignments?view=list',
+    '/additional-duties',
+  ])('%s tanpa pelanggaran serius', async (path) => {
+    await open(path)
+    expect(wrapper.text()).not.toContain('GET tak terduga')
+    expect(await seriousViolations(document.body)).toEqual([])
   })
 })

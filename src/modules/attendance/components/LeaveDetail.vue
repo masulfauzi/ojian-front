@@ -64,7 +64,7 @@ const range = (leave) =>
       </template>
     </dl>
     <div>
-      <h3 class="form-section-title">Bukti</h3>
+      <h2 class="form-section-title">Bukti</h2>
       <LeaveFiles :files="leave.files" :resolve-url="resolveUrl" :preview="previewImages" />
     </div>
   </div>

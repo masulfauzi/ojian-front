@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import PrimeVue from 'primevue/config'
-import axe from 'axe-core'
+import { seriousViolations } from '@/shared/testing/axe'
 import { useAuthStore } from '@/modules/auth'
 import ContactSection from '../components/ContactSection.vue'
 import { NAV_LINKS } from '../data/navigation'
@@ -138,14 +138,7 @@ describe('LandingPage', () => {
 
   it('tanpa pelanggaran aksesibilitas serius atau kritis (axe)', async () => {
     const wrapper = await mountPage({ attach: true })
-    const result = await axe.run(wrapper.element, {
-      // jsdom tidak menghitung warna/tata letak.
-      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-    })
-    const serious = result.violations
-      .filter((v) => ['serious', 'critical'].includes(v.impact))
-      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
-    expect(serious).toEqual([])
+    expect(await seriousViolations(wrapper.element)).toEqual([])
     wrapper.unmount()
   })
 })

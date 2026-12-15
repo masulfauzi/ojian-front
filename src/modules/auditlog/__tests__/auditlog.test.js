@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { ApiError } from '@/shared/api/errors'
 import { http } from '@/shared/api/http'
+import { seriousViolations } from '@/shared/testing/axe'
 import { useAuthStore } from '@/modules/auth'
 import { toLog, toLogParams } from '../api/auditlog.api'
 import { actionLabel, actionOptions, actorLabel } from '../constants'
@@ -211,6 +212,7 @@ describe('halaman audit log', () => {
     await wrapper.find('button[aria-label="Rincian Ubah role"]').trigger('click')
     await flushPromises()
     expect(wrapper.find('[data-testid="audit-diff"] tbody').text()).toBe('NamaLamaBaru')
+    expect(await seriousViolations(document.body)).toEqual([])
     await wrapper.find('[data-testid="filter-entity"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ entity_type: 'role', entity_id: 'r9' })

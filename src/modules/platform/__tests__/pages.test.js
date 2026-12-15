@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { ApiError } from '@/shared/api/errors'
 import { http } from '@/shared/api/http'
+import { seriousViolations } from '@/shared/testing/axe'
 import { ROLE_SCHOOL_ADMIN, useAuthStore } from '@/modules/auth'
 import PlanFormDialog from '../components/PlanFormDialog.vue'
 import routes from '../routes'
@@ -471,5 +472,21 @@ describe('kalender ujian', () => {
     expect(byId('load-grid').text()).toContain('07.00')
     await click('day-2026-12-18')
     expect(byId('calendar-events').text()).toContain('Tidak ada event ujian')
+  })
+})
+
+describe('aksesibilitas (axe)', () => {
+  it.each([
+    '/platform/dashboard',
+    '/platform/schools',
+    '/platform/schools/s1',
+    '/platform/invoices/i1',
+    '/platform/entitlements',
+    '/platform/payment-settings',
+    '/platform/exam-calendar',
+  ])('%s tanpa pelanggaran serius', async (path) => {
+    await open(path)
+    expect(wrapper.text()).not.toContain('GET tak terduga')
+    expect(await seriousViolations(document.body)).toEqual([])
   })
 })

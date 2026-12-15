@@ -11,7 +11,7 @@ const LOCKED_HINT = 'Produk belum aktif'
 </script>
 
 <template>
-  <nav class="sidebar-nav">
+  <nav class="sidebar-nav" aria-label="Menu">
     <template v-for="item in items" :key="item.key">
       <div v-if="item.children" class="sidebar-nav__group">
         <div class="sidebar-nav__group-label">{{ item.label }}</div>

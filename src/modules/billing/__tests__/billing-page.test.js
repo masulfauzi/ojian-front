@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ApiError } from '@/shared/api/errors'
 import { http } from '@/shared/api/http'
+import { seriousViolations } from '@/shared/testing/axe'
 import * as downloads from '@/shared/utils/download'
 import { useAuthStore } from '@/modules/auth'
 import {
@@ -666,5 +667,15 @@ describe('InvoiceDetailPage', () => {
     await byId('invoice-event').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/exam-events/ev1')
+  })
+})
+
+describe('aksesibilitas (axe)', () => {
+  it('halaman tagihan dan detail invoice tanpa pelanggaran serius', async () => {
+    await render(BillingPage, '/billing')
+    expect(await seriousViolations(document.body)).toEqual([])
+    wrapper.unmount()
+    await render(InvoiceDetailPage, '/billing/invoices/i1', { id: 'i1' })
+    expect(await seriousViolations(document.body)).toEqual([])
   })
 })

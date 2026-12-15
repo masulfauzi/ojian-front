@@ -5,6 +5,7 @@ import PrimeVue from 'primevue/config'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { ApiError } from '@/shared/api/errors'
 import { http } from '@/shared/api/http'
+import { seriousViolations } from '@/shared/testing/axe'
 import * as downloads from '@/shared/utils/download'
 import { useAuthStore } from '@/modules/auth'
 import { useProductStore } from '@/modules/billing'
@@ -192,6 +193,7 @@ describe('Perangkat Saya', () => {
 
   it('kewajiban per mapel-tingkat dengan status, batas waktu, dan catatan revisi', async () => {
     await open('/my-learning-docs')
+    expect(await seriousViolations(document.body)).toEqual([])
     expect(get).toHaveBeenCalledWith('/learning-docs/me', { params: { semester_id: 'sem1' } })
     expect(wrapper.findAll('h2').map((h) => h.text())).toEqual([
       'Matematika · Tingkat 10 (X-1, X-2)',
@@ -341,6 +343,7 @@ describe('Verifikasi Perangkat', () => {
 
   it('antrean: bawaan yang menunggu; filter guru dan status dari isinya', async () => {
     await open('/learning-doc-review')
+    expect(await seriousViolations(document.body)).toEqual([])
     expect(get).toHaveBeenCalledWith('/learning-docs/submissions', {
       params: { semester_id: 'sem1', status: 'submitted,revision,approved,pending' },
     })
@@ -455,6 +458,7 @@ describe('Rekap Kelengkapan', () => {
 
   it('sekolah, per guru, per jenis, jumlah terlambat, dan grafik', async () => {
     await open('/learning-doc-recap')
+    expect(await seriousViolations(document.body)).toEqual([])
     expect(byId('recap-percent').text()).toBe('50%')
     expect(byId('recap-overdue').text()).toBe('1')
     expect(byId('recap-table').text()).toContain('Bu Sari')
@@ -504,6 +508,7 @@ describe('Jenis Perangkat', () => {
 
   it('muat preset: jumlah ditambahkan dan dilewati', async () => {
     await open('/learning-doc-types')
+    expect(await seriousViolations(document.body)).toEqual([])
     await click('preset-open')
     await wrapper.findAll('input[type="radio"]')[1].setValue(true)
     post.mockResolvedValue(ok({ created: ['RPP', 'SILABUS'], skipped: ['PROTA'] }))

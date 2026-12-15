@@ -8,7 +8,7 @@ defineProps({ items: { type: Array, default: () => [] } })
 
 <template>
   <section class="form-stack">
-    <h3 class="form-section-title">Riwayat</h3>
+    <h2 class="form-section-title">Riwayat</h2>
     <ol class="doc-history" data-testid="doc-history">
       <li v-for="(item, index) in [...items].reverse()" :key="index">
         <strong>{{ ACTION_LABELS[item.action] ?? item.action }}</strong>
