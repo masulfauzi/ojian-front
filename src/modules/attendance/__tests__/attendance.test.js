@@ -14,7 +14,8 @@ import {
 } from '../schemas/attendance.schema'
 import { monthCells, percentText, wallTime } from '../utils/calendar'
 import { checkInErrorField, leaveErrorField } from '../utils/errors'
-import { fileProblem, fileSize } from '../utils/files'
+import { fileSize } from '@/shared/utils/format'
+import { fileProblem } from '../utils/files'
 import { summaryTotals } from '../utils/reports'
 
 const SETTINGS = {

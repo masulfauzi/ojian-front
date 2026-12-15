@@ -28,3 +28,12 @@ export function formatNumber(value, options = {}) {
 
 /** 1030000 → "Rp1.030.000". */
 export const formatRupiah = (value) => `Rp${formatNumber(value ?? 0)}`
+
+/** "4,4 KB" / "1,2 MB". */
+export function fileSize(bytes) {
+  if (!bytes && bytes !== 0) return '-'
+  const fmt = (n) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n)
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${fmt(bytes / 1024)} KB`
+  return `${fmt(bytes / (1024 * 1024))} MB`
+}

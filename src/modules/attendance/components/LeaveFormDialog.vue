@@ -11,10 +11,11 @@ import FormTextarea from '@/shared/components/form/FormTextarea.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { useServerErrors } from '@/shared/composables/useServerErrors'
 import { addDays } from '@/shared/utils/date'
+import { fileSize } from '@/shared/utils/format'
 import { LEAVE_FILE_ACCEPT, LEAVE_TYPES, MAX_LEAVE_FILES } from '../constants'
 import { leaveSchema } from '../schemas/attendance.schema'
 import { leaveErrorField } from '../utils/errors'
-import { fileProblem, fileSize, isPdf } from '../utils/files'
+import { fileProblem, isPdf } from '../utils/files'
 
 /**
  * Ajukan izin/sakit: bukti diunggah satu per satu lewat `upload(file, { onProgress })` begitu dipilih

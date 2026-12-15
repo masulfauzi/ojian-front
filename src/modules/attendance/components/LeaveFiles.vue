@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import Button from 'primevue/button'
 import { useNotify } from '@/shared/composables/useNotify'
-import { fileSize, isImage, isPdf } from '../utils/files'
+import { fileSize } from '@/shared/utils/format'
+import { isImage, isPdf } from '../utils/files'
 
 // Berkas bukti izin. URL bertanda tangan diambil saat dibuka (berumur pendek, tidak disimpan).
 const props = defineProps({
