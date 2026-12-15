@@ -624,6 +624,18 @@ describe('Tugas Tambahan', () => {
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ defaultEquivalentHours: 1.5 }))
   })
 
+  it('JP setara ditempel 2.5 dibaca dua setengah, bukan 25', async () => {
+    await render(DutyTypeDialog, {
+      dutyType: { name: 'Wali Kelas', defaultEquivalentHours: null, isActive: true },
+      submit: vi.fn(),
+    })
+    vi.setSystemTime(Date.now() + 1000)
+    const input = wrapper.find('.p-inputnumber input')
+    await input.trigger('paste', { clipboardData: { getData: () => ' 2.5 ' } })
+    await flushPromises()
+    expect(input.element.value).toBe('2,5')
+  })
+
   it('produk tidak aktif: tombol nonaktif', async () => {
     login({ active: false })
     await open('/additional-duties?view=types')

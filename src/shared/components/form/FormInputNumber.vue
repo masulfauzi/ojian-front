@@ -31,6 +31,17 @@ function dotToComma(event) {
     new KeyboardEvent('keypress', { key: ',', code: 'Comma', bubbles: true, cancelable: true }),
   )
 }
+
+/** Tempelan bertitik (mis. 2.5 dari Excel): InputNumber membacanya sebagai pemisah ribuan. */
+function pasteDecimal(event) {
+  if (!props.maxFractionDigits || props.disabled) return
+  const text = event.clipboardData?.getData('text')?.trim() ?? ''
+  if (!/^\d+\.\d+$/.test(text)) return
+  event.preventDefault()
+  event.stopPropagation()
+  const number = Number(Number(text).toFixed(props.maxFractionDigits))
+  value.value = Math.min(props.max ?? Infinity, Math.max(props.min ?? -Infinity, number))
+}
 </script>
 
 <template>
@@ -49,6 +60,7 @@ function dotToComma(event) {
       show-buttons
       fluid
       @keypress.capture="dotToComma"
+      @paste.capture="pasteDecimal"
       @blur="handleBlur"
     />
   </FormField>
