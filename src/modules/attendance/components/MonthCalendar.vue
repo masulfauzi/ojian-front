@@ -53,16 +53,16 @@ function describe(cell) {
         @click="month = shiftMonth(month, 1)"
       />
     </div>
-    <div class="month-calendar__grid" role="grid" :aria-label="`Presensi ${monthLabel(month)}`">
+    <div class="month-calendar__grid" role="list" :aria-label="`Presensi ${monthLabel(month)}`">
       <span
         v-for="w in WEEKDAYS"
         :key="w.value"
         class="month-calendar__weekday"
-        role="columnheader"
+        aria-hidden="true"
         >{{ w.short }}</span
       >
       <template v-for="(cell, index) in cells" :key="cell?.date ?? `x${index}`">
-        <span v-if="!cell" class="month-calendar__cell is-empty" />
+        <span v-if="!cell" class="month-calendar__cell is-empty" aria-hidden="true" />
         <span
           v-else
           v-tooltip.top="describe(cell)"
@@ -71,7 +71,7 @@ function describe(cell) {
             cell.schoolDay ? `is-${cell.entry.status ?? 'none'}` : 'is-off',
             { 'is-today': cell.date === today },
           ]"
-          role="gridcell"
+          role="listitem"
           :aria-label="describe(cell)"
         >
           <span class="month-calendar__day">{{ cell.day }}</span>

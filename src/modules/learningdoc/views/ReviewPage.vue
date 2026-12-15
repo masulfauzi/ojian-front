@@ -187,14 +187,15 @@ const dialogVisible = computed({
                   <DocStatusTag :status="row.status" :file-count="row.fileCount" />
                 </template>
               </Column>
-              <Column header="">
+              <Column>
+                <template #header><span class="visually-hidden">Aksi</span></template>
                 <template #body="{ data: row }">
                   <Button
                     :label="row.status === SUBMITTED && can.update ? 'Periksa' : 'Lihat'"
                     size="small"
                     severity="secondary"
                     outlined
-                    :aria-label="`Buka ${row.docType.name} ${row.teacher.name} ${targetLabel(row)}`"
+                    :aria-label="`${row.status === SUBMITTED && can.update ? 'Periksa' : 'Lihat'} ${row.docType.name} ${row.teacher.name} ${targetLabel(row)}`"
                     @click="update({ doc: row.id })"
                   />
                 </template>

@@ -122,7 +122,7 @@ const chartOptions = { plugins: { legend: { position: 'bottom' } } }
             <SortableList v-model="steps" handle=".drag-handle">
               <template #item="{ item, index }">
                 <div class="toolbar" style="padding: 0.6rem 0.75rem">
-                  <i class="pi pi-bars drag-handle" aria-label="Seret" />
+                  <i class="pi pi-bars drag-handle" aria-hidden="true" />
                   <span>{{ index + 1 }}. {{ item.label }}</span>
                 </div>
               </template>

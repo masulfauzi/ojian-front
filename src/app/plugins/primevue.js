@@ -2,6 +2,7 @@ import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
 import ConfirmationService from 'primevue/confirmationservice'
 import Tooltip from 'primevue/tooltip'
+import { definePreset } from '@primeuix/themes'
 import Aura from '@primeuix/themes/aura'
 import 'primeicons/primeicons.css'
 
@@ -154,16 +155,74 @@ export const localeId = {
   },
 }
 
+const solid = (color) => ({
+  background: `{${color}.700}`,
+  hoverBackground: `{${color}.800}`,
+  activeBackground: `{${color}.900}`,
+  borderColor: `{${color}.700}`,
+  hoverBorderColor: `{${color}.800}`,
+  activeBorderColor: `{${color}.900}`,
+})
+const each = (names, make) => Object.fromEntries(names.map((name) => [name, make(name)]))
+const textColor = (names) => each(Object.keys(names), (name) => ({ color: `{${names[name]}.700}` }))
+const BUTTON_COLORS = { success: 'green', info: 'sky', warn: 'orange', danger: 'red' }
+const MESSAGE_COLORS = { info: 'blue', success: 'green', warn: 'yellow', error: 'red' }
+
+/**
+ * Tema Aura dengan warna teks dan tombol satu-dua tingkat lebih gelap: bawaannya (500/600) di bawah
+ * kontras 4,5:1 (WCAG AA) pada latar putih.
+ */
+export const theme = definePreset(Aura, {
+  semantic: {
+    colorScheme: {
+      light: {
+        primary: {
+          color: '{primary.700}',
+          hoverColor: '{primary.800}',
+          activeColor: '{primary.900}',
+        },
+        text: { mutedColor: '{surface.600}' },
+      },
+    },
+  },
+  components: {
+    button: {
+      colorScheme: {
+        light: {
+          root: each(Object.keys(BUTTON_COLORS), (name) => solid(BUTTON_COLORS[name])),
+          outlined: { ...textColor(BUTTON_COLORS), secondary: { color: '{surface.600}' } },
+          text: { ...textColor(BUTTON_COLORS), secondary: { color: '{surface.600}' } },
+        },
+      },
+    },
+    message: { colorScheme: { light: textColor(MESSAGE_COLORS) } },
+    toast: { colorScheme: { light: textColor(MESSAGE_COLORS) } },
+    togglebutton: { colorScheme: { light: { root: { color: '{surface.600}' } } } },
+  },
+})
+
+/**
+ * Perbaikan atribut ARIA bawaan PrimeVue: peran tablist Stepper ada di daftar langkahnya (bukan
+ * pembungkus yang juga memuat panel), dan input password bukan combobox.
+ */
+export const passThrough = {
+  stepper: { root: { role: null } },
+  steplist: { root: { role: 'tablist' } },
+  step: { root: { 'aria-current': null } },
+  password: { pcInputText: { root: { 'aria-expanded': null, 'aria-haspopup': null } } },
+}
+
 export function installPrimeVue(app) {
   app.use(PrimeVue, {
     theme: {
-      preset: Aura,
+      preset: theme,
       options: {
         // Mode gelap dinonaktifkan agar tampilan konsisten.
         darkModeSelector: false,
       },
     },
     locale: localeId,
+    pt: passThrough,
     ripple: false,
   })
   app.use(ToastService)

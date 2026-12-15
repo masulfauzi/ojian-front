@@ -25,7 +25,7 @@ const items = computed({
   <SortableList v-model="items" handle=".drag-handle" :disabled="disabled" class="ordering-preview">
     <template #item="{ item, index }">
       <div class="ordering-preview__item">
-        <i class="pi pi-bars drag-handle" aria-label="Seret" />
+        <i class="pi pi-bars drag-handle" aria-hidden="true" />
         <span class="ordering-rank">{{ index + 1 }}</span>
         <QuestionHtml :html="item.text" :school-id="schoolId" />
       </div>

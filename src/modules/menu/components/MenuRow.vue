@@ -26,7 +26,7 @@ const deleteBlockedReason = (menu) => {
     class="menu-row"
     :class="{ 'is-group': menu.type === 'group', 'is-inactive': !menu.isActive }"
   >
-    <i :class="['pi pi-bars drag-handle', handleClass]" aria-label="Seret untuk mengurutkan" />
+    <i :class="['pi pi-bars drag-handle', handleClass]" aria-hidden="true" />
     <i :class="['menu-row__icon', menu.icon || 'pi pi-circle']" aria-hidden="true" />
     <div class="menu-row__text">
       <span class="menu-row__name">{{ menu.name }}</span>

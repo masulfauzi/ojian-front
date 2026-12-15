@@ -87,7 +87,8 @@ const items = computed(() =>
         <Column header="Status">
           <template #body="{ data }"><PairStatusTag :pair="data" /></template>
         </Column>
-        <Column header="">
+        <Column>
+          <template #header><span class="visually-hidden">Aksi</span></template>
           <template #body="{ data }">
             <Button
               label="Atur guru"

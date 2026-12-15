@@ -1,4 +1,4 @@
-import { PAIR_NO_ALLOCATION, PAIR_OVER, PAIR_STATUSES, PAIR_UNDER, ROLE_MAIN } from '../constants'
+import { PAIR_NO_ALLOCATION, PAIR_OVER, PAIR_STATUSES, PAIR_UNDER } from '../constants'
 
 const EMPTY = { label: 'Tidak diajarkan', icon: 'pi pi-minus', severity: 'secondary' }
 
@@ -44,15 +44,4 @@ export function matrixRows({ classes, subjects, cells }) {
         byPair.get(`${classroom.id}:${subject.id}`) ?? emptyCell(classroom.id, subject.id),
     ),
   }))
-}
-
-/** Teks lengkap sel untuk pembaca layar. */
-export function cellAria(cell, className, subjectName) {
-  const teachers = cell.teachers.map(
-    (t) => `${t.name} ${t.hours} JP${t.role === ROLE_MAIN ? '' : ' (tim)'}`,
-  )
-  const hours = cell.status ? `, ${pairHours(cell)}` : ''
-  return `${subjectName} ${className}: ${pairLabel(cell)}${hours}${
-    teachers.length ? `. ${teachers.join(', ')}` : ''
-  }`
 }

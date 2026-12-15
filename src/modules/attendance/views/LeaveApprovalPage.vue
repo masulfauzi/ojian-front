@@ -244,7 +244,9 @@ const range = (l) =>
             </template>
             <Column header="Siswa">
               <template #body="{ data }">
-                {{ data.student?.name }}
+                <a href="#" class="link-strong" @click.prevent.stop="open(data)">{{
+                  data.student?.name
+                }}</a>
                 <div class="text-muted">
                   {{ data.student?.nis }} · {{ data.student?.className ?? '-' }}
                 </div>

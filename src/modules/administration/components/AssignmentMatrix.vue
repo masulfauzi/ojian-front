@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { PAIR_STATUSES, ROLE_MAIN } from '../constants'
-import { cellAria, matrixRows, pairHours, pairLabel, pairStatus } from '../utils/matrix'
+import { matrixRows, pairHours, pairLabel, pairStatus } from '../utils/matrix'
 
 /** Matriks kelas × mapel. Kolom kelas dan baris mapel tetap terlihat saat digulir. */
 const props = defineProps({
@@ -45,10 +45,12 @@ const select = (row, index) =>
               <button
                 type="button"
                 :class="['assign-cell', `is-${cell.status ?? 'empty'}`]"
-                :aria-label="cellAria(cell, row.name, matrix.subjects[index].name)"
                 :data-testid="`cell-${row.id}-${cell.subjectId}`"
                 @click="select(row, index)"
               >
+                <span class="visually-hidden"
+                  >{{ matrix.subjects[index].name }} {{ row.name }}:</span
+                >
                 <span class="assign-cell__status">
                   <i :class="pairStatus(cell.status).icon" aria-hidden="true" />
                   {{ pairLabel(cell) }}

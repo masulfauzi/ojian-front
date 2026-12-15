@@ -70,7 +70,7 @@ function remove(index) {
     <SortableList v-model="model" handle=".element-handle" class="element-list__items">
       <template #item="{ item, index }">
         <div class="element-row" :class="{ 'has-error': itemError(index) }">
-          <i class="pi pi-bars element-handle drag-handle" aria-label="Seret untuk mengurutkan" />
+          <i class="pi pi-bars element-handle drag-handle" aria-hidden="true" />
           <div v-if="$slots.marker" class="element-row__marker">
             <slot name="marker" :item="item" :index="index" />
           </div>

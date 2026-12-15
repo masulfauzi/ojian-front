@@ -206,7 +206,8 @@ const removeDuty = (item) =>
               <Column header="Status">
                 <template #body="{ data }"><StatusTag :active="data.isActive" /></template>
               </Column>
-              <Column v-if="canType.update || canType.delete" header="">
+              <Column v-if="canType.update || canType.delete">
+                <template #header><span class="visually-hidden">Aksi</span></template>
                 <template #body="{ data }">
                   <div class="row-actions">
                     <Button
@@ -283,7 +284,8 @@ const removeDuty = (item) =>
               <Column header="Setara JP">
                 <template #body="{ data }">{{ formatNumber(data.equivalentHours) }}</template>
               </Column>
-              <Column v-if="canDuty.update || canDuty.delete" header="">
+              <Column v-if="canDuty.update || canDuty.delete">
+                <template #header><span class="visually-hidden">Aksi</span></template>
                 <template #body="{ data }">
                   <div class="row-actions">
                     <Button

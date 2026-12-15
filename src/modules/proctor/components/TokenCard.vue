@@ -77,13 +77,18 @@ defineExpose({ reload: load })
         <button
           type="button"
           class="token-card__value"
-          :aria-label="`Token ${token.token.split('').join(' ')}, klik untuk menyalin`"
+          :aria-label="`${token.token}, salin token`"
           @click="copyToken"
         >
           {{ token.token }}
         </button>
         <template v-if="token.rotateMinutes">
-          <ProgressBar :value="progress" :show-value="false" class="token-card__bar" />
+          <ProgressBar
+            :value="progress"
+            :show-value="false"
+            class="token-card__bar"
+            aria-label="Waktu sampai token berganti"
+          />
           <small class="text-muted"
             >Berganti dalam {{ formatDuration(countdown.seconds.value) }} (tiap
             {{ token.rotateMinutes }} menit). Token sebelumnya masih diterima satu periode.</small

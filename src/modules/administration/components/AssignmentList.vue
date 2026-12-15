@@ -58,7 +58,8 @@ defineEmits(['edit', 'remove'])
         />
       </template>
     </Column>
-    <Column v-if="can.update || can.delete" header="">
+    <Column v-if="can.update || can.delete">
+      <template #header><span class="visually-hidden">Aksi</span></template>
       <template #body="{ data }">
         <div class="row-actions">
           <Button

@@ -168,6 +168,7 @@ const maxStart = computed(() => addDays(props.today, 60))
                 :value="file.progress"
                 :show-value="false"
                 class="leave-upload__bar"
+                aria-label="Kemajuan unggah"
               />
               <small v-if="file.error" class="form-field__error">{{ file.error }}</small>
             </div>

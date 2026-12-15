@@ -239,7 +239,8 @@ const open = (schedule) =>
                 ><span class="text-muted">{{ data.creatorName ?? '-' }}</span></template
               >
             </Column>
-            <Column header="">
+            <Column>
+              <template #header><span class="visually-hidden">Aksi</span></template>
               <template #body="{ data }">
                 <Button
                   icon="pi pi-angle-right"

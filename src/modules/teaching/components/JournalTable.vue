@@ -37,6 +37,7 @@ const attendanceText = (a) =>
     paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport"
     current-page-report-template="{first}–{last} dari {totalRecords} jurnal"
     striped-rows
+    class="table-stack"
     @page="(event) => emit('page', event.page + 1)"
   >
     <template #empty>
@@ -76,7 +77,8 @@ const attendanceText = (a) =>
         ><span class="text-muted">{{ attendanceText(data.attendance) }}</span></template
       >
     </Column>
-    <Column header="">
+    <Column>
+      <template #header><span class="visually-hidden">Aksi</span></template>
       <template #body="{ data }">
         <div class="row-actions">
           <i

@@ -12,14 +12,7 @@ import {
   parseHours,
   savedCells,
 } from '../utils/curriculumGrid'
-import {
-  cellAria,
-  matrixRows,
-  pairHours,
-  pairLabel,
-  pairStatus,
-  remainingHours,
-} from '../utils/matrix'
+import { matrixRows, pairHours, pairLabel, pairStatus, remainingHours } from '../utils/matrix'
 
 const alloc = (id, gradeLevel, subjectId, hoursPerWeek) => ({
   id,
@@ -147,16 +140,6 @@ describe('matriks', () => {
     })
     expect(row.cells.map((c) => c.status)).toEqual([null, 'complete'])
     expect(pairLabel(row.cells[0])).toBe('Tidak diajarkan')
-  })
-
-  it('label pembaca layar memuat status, JP, dan guru', () => {
-    const teachers = [
-      { name: 'Bu Sari', hours: 2, role: 'main' },
-      { name: 'Pak Budi', hours: 1, role: 'team' },
-    ]
-    expect(cellAria(cell('under', 4, 3, teachers), 'X-1', 'Matematika')).toBe(
-      'Matematika X-1: Kurang 1 JP, 3/4 JP. Bu Sari 2 JP, Pak Budi 1 JP (tim)',
-    )
   })
 })
 

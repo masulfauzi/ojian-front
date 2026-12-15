@@ -1665,14 +1665,15 @@ img.media-missing {
 .stat-card__value {
   font-size: 1.6rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .stat-card--info .stat-card__value {
-  color: var(--p-blue-500);
+  color: var(--p-blue-600);
 }
 
 .stat-card--success .stat-card__value {
-  color: var(--p-green-600);
+  color: var(--p-green-700);
 }
 
 /* ---------- Paket ujian ---------- */
@@ -2233,7 +2234,7 @@ img.media-missing {
 }
 
 .stat-card--danger .stat-card__value {
-  color: var(--p-red-500);
+  color: var(--p-red-600);
 }
 
 .month-switch {
@@ -2469,7 +2470,6 @@ img.media-missing {
 .month-calendar__cell.is-off {
   background: transparent;
   color: var(--app-text-muted);
-  opacity: 0.6;
 }
 
 .month-calendar__mark {
@@ -3568,4 +3568,51 @@ button.timetable__list-item {
 
 .change-table__after {
   color: var(--p-green-700);
+}
+
+/* ---------- Tabel di ponsel ---------- */
+
+@media (width < 640px) {
+  /* Tabel kosong: kepala kolom hanya melebarkan tabel dan memotong pesan kosongnya. */
+  .p-datatable:has(.p-datatable-empty-message) .p-datatable-thead {
+    display: none;
+  }
+
+  .stat-card__value {
+    font-size: 1.35rem;
+  }
+
+  .p-card .stat-card__value {
+    font-size: 1.15rem;
+  }
+
+  /* table-stack: tiap baris menjadi kartu, kolom tersusun ke bawah (tanpa gulir menyamping). */
+  .table-stack .p-datatable-thead {
+    display: none;
+  }
+
+  .table-stack :is(.p-datatable-table, .p-datatable-tbody) {
+    display: block;
+  }
+
+  .table-stack .p-datatable-tbody > tr {
+    display: block;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .table-stack .p-datatable-tbody > tr > td {
+    display: block;
+    padding: 0.2rem 0.5rem;
+    border: 0;
+  }
+
+  .table-stack .row-actions {
+    justify-content: flex-end;
+  }
+
+  .table-stack .row-actions .p-button-icon-only {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }

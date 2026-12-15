@@ -255,7 +255,11 @@ async function saveVoid() {
             <span class="stat-card__value">{{ monitor.summary.submitted }}</span>
           </div>
         </div>
-        <ProgressBar :value="progressPercent" class="monitor-progress">
+        <ProgressBar
+          :value="progressPercent"
+          class="monitor-progress"
+          aria-label="Peserta yang sudah mengumpulkan"
+        >
           {{ progressPercent }}% selesai
         </ProgressBar>
 
@@ -315,6 +319,7 @@ async function saveVoid() {
                             : 0
                         "
                         :show-value="false"
+                        :aria-label="`Soal terjawab ${data.name ?? ''}`"
                         class="row-progress"
                       />
                     </template>

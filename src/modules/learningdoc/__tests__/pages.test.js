@@ -356,7 +356,7 @@ describe('Verifikasi Perangkat', () => {
 
   it('detail: PDF pertama dipratinjau dari isi berkas; Office hanya diunduh', async () => {
     await open('/learning-doc-review')
-    await click(label('Buka Program Tahunan Bu Sari Matematika · Tingkat 10'))
+    await click(label('Periksa Program Tahunan Bu Sari Matematika · Tingkat 10'))
     expect(router.currentRoute.value.query.doc).toBe('sub1')
     expect(fetch).toHaveBeenCalledWith('https://minio/f1?sig')
     expect(URL.createObjectURL.mock.calls[0][0].type).toBe('application/pdf')

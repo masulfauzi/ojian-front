@@ -350,10 +350,10 @@ onBeforeRouteLeave(async () => {
           <section v-for="group in groups" :key="group.no" class="exam-group">
             <header class="exam-group__header">
               <div>
-                <h3 class="form-section-title">
+                <h2 class="form-section-title">
                   {{ group.title || `Bagian ${group.no}` }}
                   <span class="text-muted">· {{ group.questions.length }} soal</span>
-                </h3>
+                </h2>
                 <p v-if="group.instruction" class="text-muted">{{ group.instruction }}</p>
               </div>
               <Button

@@ -113,7 +113,8 @@ const { download, downloadingId } = useInvoiceDownload()
           </div>
         </template>
       </Column>
-      <Column header="">
+      <Column>
+        <template #header><span class="visually-hidden">Aksi</span></template>
         <template #body="{ data }">
           <Button
             icon="pi pi-download"

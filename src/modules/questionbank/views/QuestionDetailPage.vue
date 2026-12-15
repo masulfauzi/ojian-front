@@ -323,6 +323,7 @@ async function openVersion(summary) {
               >
             </Column>
             <Column>
+              <template #header><span class="visually-hidden">Aksi</span></template>
               <template #body="{ data }">
                 <Button
                   icon="pi pi-eye"
