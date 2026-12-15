@@ -8,7 +8,7 @@ import Message from 'primevue/message'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import { useNotify } from '@/shared/composables/useNotify'
 import { formatDate, formatNumber, formatRupiah } from '@/shared/utils/format'
-import { InvoiceStatusTag, listEventInvoices } from '@/modules/billing'
+import { InvoiceStatusTag, listEventInvoices, ownDate } from '@/modules/billing'
 import { STATUS_AWAITING_PAYMENT } from '../constants'
 
 const props = defineProps({
@@ -91,7 +91,7 @@ watch(
       </Column>
       <Column header="Jatuh tempo">
         <template #body="{ data }">{{
-          data.status === 'unpaid' ? formatDate(data.dueAt) : '-'
+          data.status === 'unpaid' ? formatDate(ownDate(data.dueAt)) : '-'
         }}</template>
       </Column>
     </DataTable>
