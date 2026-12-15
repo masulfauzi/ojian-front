@@ -26,12 +26,18 @@ export function useTeacherOptions(scopeId, ready) {
         teachers.value = []
         return
       }
-      const { items } = await listUsers({
-        roleId: teacherRole.id,
-        schoolId: scopeId.value,
-        isActive: true,
-        limit: 100,
-      })
+      const items = []
+      for (let page = 1; ; page += 1) {
+        const result = await listUsers({
+          roleId: teacherRole.id,
+          schoolId: scopeId.value,
+          isActive: true,
+          page,
+          limit: 100,
+        })
+        items.push(...result.items)
+        if (!result.items.length || page >= result.meta.totalPages) break
+      }
       teachers.value = items.map((user) => ({
         value: user.id,
         label: user.name,

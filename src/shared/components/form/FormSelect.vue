@@ -15,6 +15,8 @@ const props = defineProps({
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   showClear: { type: Boolean, default: false },
+  /** Kotak pencarian di dalam daftar pilihan. */
+  filter: { type: Boolean, default: false },
 })
 
 const id = useId()
@@ -32,6 +34,7 @@ const { value, errorMessage, handleBlur } = useField(() => props.name)
       :placeholder="placeholder"
       :disabled="disabled"
       :show-clear="showClear"
+      :filter="filter"
       :invalid="!!errorMessage"
       fluid
       @blur="handleBlur"

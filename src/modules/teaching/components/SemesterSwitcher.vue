@@ -5,6 +5,8 @@ import Tag from 'primevue/tag'
 // Pemilih semester kerja (jurnal & jadwal mengajar). `semester` = hasil useWorkingSemester.
 defineProps({
   semester: { type: Object, required: true },
+  /** Ikon gembok pada tanda semester tidak aktif; matikan bila datanya tetap boleh diubah. */
+  inactiveLocked: { type: Boolean, default: true },
 })
 </script>
 
@@ -24,7 +26,7 @@ defineProps({
       v-if="semester.current.value && !semester.isActive.value"
       value="Bukan semester aktif"
       severity="secondary"
-      icon="pi pi-lock"
+      :icon="inactiveLocked ? 'pi pi-lock' : 'pi pi-info-circle'"
     />
   </div>
 </template>

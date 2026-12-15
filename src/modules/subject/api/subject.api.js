@@ -34,14 +34,19 @@ export async function listSubjects({ schoolId, page = 1, limit = 10, search, isA
   return { items: items.map(toSubject), meta }
 }
 
-/** Mata pelajaran untuk pilihan (maks 100). `activeOnly` untuk form soal baru. */
+/** Semua mata pelajaran untuk pilihan. `activeOnly` untuk form soal baru. */
 export async function listSubjectOptions({ schoolId, activeOnly = false } = {}) {
-  const { items } = await listSubjects({
-    schoolId,
-    limit: 100,
-    isActive: activeOnly ? true : undefined,
-  })
-  return items
+  const all = []
+  for (let page = 1; ; page += 1) {
+    const { items, meta } = await listSubjects({
+      schoolId,
+      page,
+      limit: 100,
+      isActive: activeOnly ? true : undefined,
+    })
+    all.push(...items)
+    if (!items.length || page >= meta.totalPages) return all
+  }
 }
 
 export async function createSubject(values, { schoolId } = {}) {
