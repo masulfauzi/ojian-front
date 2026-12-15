@@ -48,7 +48,10 @@ const chart = computed(() => ({
   })),
 }))
 const chartOptions = {
-  scales: { y: { beginAtZero: true, ticks: { callback: (value) => formatRupiah(value) } } },
+  scales: {
+    // Tanpa pendapatan, sumbu tidak menampilkan pecahan rupiah.
+    y: { beginAtZero: true, ticks: { precision: 0, callback: (value) => formatRupiah(value) } },
+  },
   plugins: {
     tooltip: {
       callbacks: { label: (item) => `${item.dataset.label}: ${formatRupiah(item.parsed.y)}` },
