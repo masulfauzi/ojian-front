@@ -20,7 +20,7 @@ import * as api from '../api/learningdoc.api'
 import DocTypeDialog from '../components/DocTypeDialog.vue'
 import PresetDialog from '../components/PresetDialog.vue'
 import RequirementsPanel from '../components/RequirementsPanel.vue'
-import { useLoader } from '../composables/useLoader'
+import { useLoader } from '@/shared/composables/useLoader'
 import { MENU_TYPES, scopeLabel } from '../constants'
 
 const VIEWS = [

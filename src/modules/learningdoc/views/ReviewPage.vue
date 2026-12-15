@@ -15,7 +15,7 @@ import { SemesterSwitcher, useWorkingSemester } from '@/modules/teaching'
 import { listSubmissions } from '../api/learningdoc.api'
 import DocStatusTag from '../components/DocStatusTag.vue'
 import ReviewDialog from '../components/ReviewDialog.vue'
-import { useLoader } from '../composables/useLoader'
+import { useLoader } from '@/shared/composables/useLoader'
 import { APPROVED, MENU_REVIEW, PENDING, REVISION, SUBMITTED } from '../constants'
 import { statusView, targetLabel } from '../utils/obligations'
 

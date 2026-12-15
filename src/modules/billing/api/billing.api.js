@@ -9,6 +9,8 @@ export const toEntitlement = (data) =>
   data
     ? {
         id: data.id,
+        schoolId: data.school_id ?? null,
+        schoolName: data.school_name ?? null,
         product: data.product,
         planName: data.plan_name ?? null,
         semesterId: data.semester_id ?? null,
@@ -20,6 +22,7 @@ export const toEntitlement = (data) =>
         // payment | manual | trial
         source: data.source,
         invoiceId: data.invoice_id ?? null,
+        notes: data.notes ?? null,
       }
     : null
 
@@ -35,6 +38,7 @@ export const toPlan = (data) =>
         billingMode: data.billing_mode,
         price: Number(data.price ?? 0),
         limits: data.limits ?? {},
+        isActive: data.is_active ?? true,
       }
     : null
 
@@ -89,6 +93,7 @@ const toInvoiceItem = (data) => ({
 /** InvoiceResponse. `refId`: event ujian (exam_event, exam_event_addon) atau entitlement. */
 export const toInvoice = (data) => ({
   id: data.id,
+  schoolId: data.school_id ?? null,
   schoolName: data.school_name ?? null,
   number: data.number,
   // subscription | exam_event | exam_event_addon
@@ -106,6 +111,7 @@ export const toInvoice = (data) => ({
   providerRef: data.provider_ref ?? null,
   voidedAt: data.voided_at ?? null,
   voidReason: data.void_reason ?? null,
+  notes: data.notes ?? null,
   items: (data.items ?? []).map(toInvoiceItem),
 })
 
@@ -180,14 +186,15 @@ export async function requestSubscription({ product, semesterId }) {
 }
 
 /** PaymentInstructionsResponse: rekening transfer manual dan kontak konfirmasi. */
-export async function getPaymentInstructions() {
-  const data = unwrap(await http.get('/billing/payment-instructions'))
-  return {
-    bankName: data.bank_name,
-    accountNumber: data.account_number,
-    accountHolder: data.account_holder,
-    confirmationContact: data.confirmation_contact,
-    confirmationEmail: data.confirmation_email ?? null,
-    notes: data.notes ?? null,
-  }
-}
+export const toPaymentInstructions = (data) => ({
+  bankName: data.bank_name,
+  accountNumber: data.account_number,
+  accountHolder: data.account_holder,
+  confirmationContact: data.confirmation_contact,
+  confirmationEmail: data.confirmation_email ?? null,
+  notes: data.notes ?? null,
+  updatedAt: data.updated_at ?? null,
+})
+
+export const getPaymentInstructions = async () =>
+  toPaymentInstructions(unwrap(await http.get('/billing/payment-instructions')))

@@ -20,7 +20,7 @@ import {
 } from '@/modules/academic'
 import { SemesterSwitcher, useWorkingSemester } from '@/modules/teaching'
 import { exportCompleteness, getCompleteness } from '../api/learningdoc.api'
-import { useLoader } from '../composables/useLoader'
+import { useLoader } from '@/shared/composables/useLoader'
 import { DOC_STATUSES } from '../constants'
 
 const VIEWS = [

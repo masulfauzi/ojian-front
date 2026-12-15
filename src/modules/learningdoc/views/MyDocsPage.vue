@@ -14,7 +14,7 @@ import { SemesterSwitcher, useWorkingSemester } from '@/modules/teaching'
 import { getMyObligations } from '../api/learningdoc.api'
 import DocStatusTag from '../components/DocStatusTag.vue'
 import ObligationDialog from '../components/ObligationDialog.vue'
-import { useLoader } from '../composables/useLoader'
+import { useLoader } from '@/shared/composables/useLoader'
 import { APPROVED, MENU_MINE, REVISION, SUBMITTED } from '../constants'
 import { groupObligations, isEditable } from '../utils/obligations'
 

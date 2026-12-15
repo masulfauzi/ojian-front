@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
-import { useLoader } from '../composables/useLoader'
+import { useLoader } from '@/shared/composables/useLoader'
 import { docTypeSchema } from '../schemas/learningdoc.schema'
 import { checkFiles, fileProblem, previewKind } from '../utils/files'
 import { groupObligations, isEditable, statusView, targetLabel } from '../utils/obligations'

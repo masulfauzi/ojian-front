@@ -19,20 +19,19 @@ defineProps({
   /** { page, status, kind } */
   query: { type: Object, required: true },
   linkQuery: { type: Object, default: () => ({}) },
+  /** Nama route detail; konsol platform memakai halamannya sendiri. */
+  detailRoute: { type: String, default: 'invoice-detail' },
+  showSchool: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update'])
 
 const { download, downloadingId } = useInvoiceDownload()
-const detail = (invoice, linkQuery) => ({
-  name: 'invoice-detail',
-  params: { id: invoice.id },
-  query: linkQuery,
-})
 </script>
 
 <template>
   <div class="form-stack" data-testid="invoice-list">
     <div class="toolbar">
+      <slot name="filters" />
       <Select
         class="toolbar__filter"
         :model-value="query.status || null"
@@ -81,11 +80,16 @@ const detail = (invoice, linkQuery) => ({
       </template>
       <Column header="Invoice">
         <template #body="{ data }">
-          <RouterLink :to="detail(data, linkQuery)" class="link-strong">{{
-            data.number
-          }}</RouterLink>
+          <RouterLink
+            :to="{ name: detailRoute, params: { id: data.id }, query: linkQuery }"
+            class="link-strong"
+            >{{ data.number }}</RouterLink
+          >
           <div class="text-muted">{{ invoiceKindLabel(data.kind) }}</div>
         </template>
+      </Column>
+      <Column v-if="showSchool" header="Sekolah">
+        <template #body="{ data }">{{ data.schoolName }}</template>
       </Column>
       <Column header="Rincian">
         <template #body="{ data }">
