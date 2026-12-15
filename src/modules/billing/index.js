@@ -1,0 +1,16 @@
+// Public API modul billing (status produk SaaS; halaman Langganan & Tagihan menyusul di F2).
+// Modul lain hanya boleh mengimpor dari sini: `@/modules/billing`.
+export { useProductStore } from './stores/product.store'
+export { useProductGuard, inactiveReason } from './composables/useProductGuard'
+export { default as ProductLockedBanner } from './components/ProductLockedBanner.vue'
+export { default as SubscriptionBanner } from './components/SubscriptionBanner.vue'
+export {
+  PRODUCT_CORE,
+  PRODUCT_ADMIN,
+  PRODUCT_LEARNING,
+  PRODUCT_EXAM,
+  PRODUCT_LABELS,
+  BILLING_PATH,
+  BILLING_MENU_CODE,
+  productLabel,
+} from './constants'

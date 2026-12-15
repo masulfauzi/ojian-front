@@ -1,5 +1,8 @@
-import { setAuthHandlers } from '@/shared/api/http'
+import { watch } from 'vue'
+import { setApiErrorListener, setAuthHandlers } from '@/shared/api/http'
+import { PRODUCT_INACTIVE } from '@/shared/api/errorCodes'
 import { useAuthStore } from '@/modules/auth'
+import { useProductStore } from '@/modules/billing'
 
 /**
  * Sambungkan http client (shared) dengan auth store (modul auth).
@@ -22,5 +25,25 @@ export function wireAuth({ pinia, router }) {
         query: current.meta.requiresAuth ? { redirect: current.fullPath } : {},
       })
     },
+  })
+}
+
+/**
+ * Status produk SaaS mengikuti sesi: dimuat ulang setiap kali menu role aktif dimuat (login,
+ * pemulihan sesi, ganti role, impersonasi) dan saat backend menolak tulis karena produk tidak
+ * aktif (status lokal mungkin usang).
+ */
+export function wireProducts({ pinia }) {
+  const auth = useAuthStore(pinia)
+  const products = useProductStore(pinia)
+
+  // `menus` selalu diganti array baru oleh loadAccess/clearSession (juga saat logout).
+  watch(
+    () => auth.menus,
+    () => (auth.isAuthenticated ? products.load() : products.reset()),
+  )
+
+  setApiErrorListener((error) => {
+    if (error?.code === PRODUCT_INACTIVE && auth.isAuthenticated) products.refresh()
   })
 }

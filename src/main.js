@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { installPrimeVue } from './app/plugins/primevue'
 import { createAppRouter } from './app/router'
-import { wireAuth } from './app/bootstrap'
+import { wireAuth, wireProducts } from './app/bootstrap'
 import './styles/main.css'
 
 const app = createApp(App)
@@ -13,6 +13,7 @@ const router = createAppRouter()
 app.use(pinia)
 installPrimeVue(app)
 wireAuth({ pinia, router })
+wireProducts({ pinia })
 app.use(router)
 
 // Tunggu navigasi pertama (termasuk pemulihan sesi dari refresh token) sebelum mount,

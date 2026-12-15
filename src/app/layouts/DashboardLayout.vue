@@ -8,6 +8,7 @@ import Menu from 'primevue/menu'
 import Select from 'primevue/select'
 import { useNotify } from '@/shared/composables/useNotify'
 import { useAuthStore } from '@/modules/auth'
+import { BILLING_MENU_CODE, ProductLockedBanner, SubscriptionBanner } from '@/modules/billing'
 import { useMenu } from '../menu'
 import { canAccessRoute } from '../router/guards'
 import SidebarNav from './SidebarNav.vue'
@@ -47,6 +48,10 @@ const initials = (name = '') =>
     .join('')
 
 const scopeLabel = computed(() => auth.user?.school?.name ?? 'Platform')
+
+// Banner produk: halaman milik produk (meta.product) yang belum aktif menjadi read-only.
+const routeProduct = computed(() => route.meta.product ?? null)
+const canOpenBilling = computed(() => auth.can(BILLING_MENU_CODE))
 
 /** Setelah role aktif berubah, pindah ke halaman awal bila halaman ini tidak lagi diizinkan. */
 function ensureRouteAllowed() {
@@ -145,6 +150,14 @@ watch(
       </header>
 
       <main class="dashboard-layout__content">
+        <div class="dashboard-layout__banners">
+          <SubscriptionBanner v-if="auth.user?.school" :show-action="canOpenBilling" />
+          <ProductLockedBanner
+            v-if="routeProduct"
+            :product="routeProduct"
+            :show-action="canOpenBilling"
+          />
+        </div>
         <RouterView />
       </main>
     </div>
