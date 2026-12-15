@@ -1,6 +1,7 @@
 <script setup>
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
+import Tag from 'primevue/tag'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import { formatDate } from '@/shared/utils/format'
 import { periodLabel } from '../utils/timetable'
@@ -56,6 +57,12 @@ const attendanceText = (a) =>
       <template #body="{ data }">
         {{ data.class?.name }}
         <div class="text-muted">{{ data.subject?.name }}</div>
+        <Tag
+          v-if="data.outsideAssignment"
+          value="Di luar tugas mengajar"
+          severity="warn"
+          icon="pi pi-exclamation-triangle"
+        />
       </template>
     </Column>
     <Column header="Materi">

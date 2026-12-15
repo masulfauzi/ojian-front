@@ -1,9 +1,11 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import Button from 'primevue/button'
+import Checkbox from 'primevue/checkbox'
 import Dialog from 'primevue/dialog'
+import Message from 'primevue/message'
 import FormDatePicker from '@/shared/components/form/FormDatePicker.vue'
 import FormInputNumber from '@/shared/components/form/FormInputNumber.vue'
 import FormSelect from '@/shared/components/form/FormSelect.vue'
@@ -12,6 +14,7 @@ import { useNotify } from '@/shared/composables/useNotify'
 import { useServerErrors } from '@/shared/composables/useServerErrors'
 import { journalSchema } from '../schemas/teaching.schema'
 import { fieldForCode } from '../utils/errors'
+import { assignedClasses, assignedSubjects, isOutside } from '../utils/assignedPairs'
 
 /**
  * Tambah/ubah jurnal. `initial` mengisi otomatis (mis. dari slot "Jadwal hari ini").
@@ -27,6 +30,8 @@ const props = defineProps({
   semester: { type: Object, default: null },
   classOptions: { type: Array, default: () => [] },
   subjectOptions: { type: Array, default: () => [] },
+  /** Kelas-mapel tugas mengajar guru; kosong = pilihan bebas. */
+  assignedPairs: { type: Array, default: () => [] },
   maxPeriod: { type: Number, default: 12 },
   submit: { type: Function, required: true },
 })
@@ -59,6 +64,36 @@ watch(visible, (open) => {
       notes: j?.notes ?? '',
     },
   })
+})
+
+// ---- Pilihan kelas & mapel ----
+// Dibatasi ke tugas mengajar, kecuali guru meminta semua (mis. menggantikan guru lain).
+const showAll = ref(false)
+const showAllId = useId()
+const limited = computed(() => props.assignedPairs.length > 0 && !showAll.value)
+const outside = computed(() =>
+  isOutside(props.assignedPairs, form.values.classId, form.values.subjectId),
+)
+const classChoices = computed(() =>
+  limited.value ? assignedClasses(props.assignedPairs) : props.classOptions,
+)
+const subjectChoices = computed(() =>
+  limited.value ? assignedSubjects(props.assignedPairs, form.values.classId) : props.subjectOptions,
+)
+// Jurnal atau slot di luar tugas tetap terbaca di pilihan.
+watch([visible, () => props.assignedPairs], ([open]) => {
+  if (open) showAll.value = outside.value
+})
+watch([() => form.values.classId, limited], () => {
+  if (!visible.value || !limited.value || !form.values.classId) return
+  if (!classChoices.value.some((o) => o.value === form.values.classId)) {
+    form.setFieldValue('classId', null, false)
+    form.setFieldValue('subjectId', null, false)
+    return
+  }
+  const choices = subjectChoices.value
+  if (choices.some((o) => o.value === form.values.subjectId)) return
+  form.setFieldValue('subjectId', choices.length === 1 ? choices[0].value : null, false)
 })
 
 // Jam akhir mengikuti jam awal bila jadi lebih kecil.
@@ -104,18 +139,26 @@ const onSubmit = form.handleSubmit(async (values) => {
         <FormSelect
           name="classId"
           label="Kelas"
-          :options="classOptions"
+          :options="classChoices"
           placeholder="Pilih kelas"
           required
         />
         <FormSelect
           name="subjectId"
           label="Mata pelajaran"
-          :options="subjectOptions"
+          :options="subjectChoices"
           placeholder="Pilih mapel"
           required
         />
       </div>
+      <div v-if="assignedPairs.length" class="form-switch">
+        <Checkbox v-model="showAll" :input-id="showAllId" binary />
+        <label :for="showAllId">Tampilkan kelas dan mapel di luar tugas mengajar saya</label>
+      </div>
+      <Message v-if="outside" severity="warn" :closable="false" data-testid="journal-outside">
+        Kelas dan mapel ini tidak ada di tugas mengajar Anda. Jurnal tetap bisa disimpan, tetapi
+        tidak dihitung sebagai realisasi JP.
+      </Message>
       <FormTextarea
         name="topic"
         label="Materi"

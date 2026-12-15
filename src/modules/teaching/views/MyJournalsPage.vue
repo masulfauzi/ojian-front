@@ -19,6 +19,7 @@ import {
   createJournal,
   deleteJournal,
   exportMyJournals,
+  getJournalOptions,
   getMySummary,
   listMyJournals,
   updateJournal,
@@ -101,10 +102,22 @@ async function loadToday() {
   }
 }
 
+// ---- Tugas mengajar (pilihan form) ----
+const assignedPairs = ref([])
+async function loadPairs() {
+  const semesterId = semester.id.value
+  assignedPairs.value = []
+  if (!semesterId || !can.value.create) return
+  // Gagal dimuat: form kembali ke pilihan bebas, backend tetap memberi peringatan.
+  const pairs = await getJournalOptions({ semesterId }).catch(() => [])
+  if (semesterId === semester.id.value) assignedPairs.value = pairs
+}
+
 watch(query, () => isActiveRoute() && load(), { immediate: true })
 watch(
   () => semester.id.value,
   () => {
+    loadPairs()
     if (isActiveRoute()) load()
     loadSummary()
     loadToday()
@@ -152,13 +165,12 @@ function fromSlot(slot) {
   })
 }
 async function save(values) {
-  if (form.value.journal) {
-    await updateJournal(form.value.journal.id, values, scope())
-    notify.success('Jurnal diperbarui')
-  } else {
-    await createJournal(values, scope())
-    notify.success('Jurnal disimpan')
-  }
+  const { journal } = form.value
+  const saved = journal
+    ? await updateJournal(journal.id, values, scope())
+    : await createJournal(values, scope())
+  notify.success(journal ? 'Jurnal diperbarui' : 'Jurnal disimpan')
+  if (saved.outsideAssignment) notify.warn(saved.warning, 'Di luar tugas mengajar')
   await refresh()
 }
 async function remove(journal) {
@@ -364,6 +376,7 @@ const exportVisible = ref(false)
       :semester="semester.current.value"
       :class-options="options.classOptions.value"
       :subject-options="options.subjectOptions.value"
+      :assigned-pairs="assignedPairs"
       :max-period="MAX_PERIOD"
       :submit="save"
     />

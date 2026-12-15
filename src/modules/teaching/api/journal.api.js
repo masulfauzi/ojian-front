@@ -73,6 +73,9 @@ export const toJournal = (data) => ({
   topic: data.topic ?? '',
   notes: data.notes ?? '',
   editable: Boolean(data.editable),
+  // Peringatan saja: kelas-mapel tidak ada di pembagian tugas mengajar guru.
+  outsideAssignment: Boolean(data.outside_assignment),
+  warning: data.warning ?? '',
   attendance: toAttendanceSummary(data.attendance_summary),
   createdAt: data.created_at ?? null,
   updatedAt: data.updated_at ?? null,
@@ -136,6 +139,19 @@ export async function listMyJournals(options = {}) {
 export async function getJournal(id) {
   const res = await http.get(`/journals/${id}`)
   return toJournal(unwrap(res))
+}
+
+/**
+ * Kelas-mapel dari pembagian tugas mengajar guru. Kosong (`source: 'free'`) bila Administrasi
+ * tidak aktif atau guru belum punya tugas: form memakai daftar kelas dan mapel biasa.
+ */
+export async function getJournalOptions(options = {}) {
+  const data = unwrap(await http.get('/journals/options', { params: scoped(options) })) ?? {}
+  if (data.source !== 'assignments') return []
+  return (data.items ?? []).map((item) => ({
+    class: toRef(item.class),
+    subject: toRef(item.subject),
+  }))
 }
 
 export async function createJournal(values, options = {}) {
