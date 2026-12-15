@@ -1,5 +1,3 @@
-import { STATE_TRIAL } from '../constants'
-
 const OFFSET = /([+-])(\d{2}):(\d{2})$/
 
 /**
@@ -43,12 +41,13 @@ export function subscriptionBill(plan, students = null) {
   }
 }
 
-/** Langganan (bukan trial) yang berlaku sekarang sudah untuk semester ini. */
-export const coversSemester = (status, semester) =>
-  Boolean(semester) &&
-  status.state !== STATE_TRIAL &&
-  status.active &&
-  status.current?.semesterId === semester.id
+/**
+ * Langganan aktif produk untuk satu semester, atau null. Status produk saja tidak cukup: selama
+ * trial berakhir lebih lambat dari semester, backend tetap melaporkan `trial` walau sudah lunas.
+ */
+export const semesterEntitlement = (entitlements, product, semester) =>
+  (semester && entitlements.find((e) => e.product === product && e.semesterId === semester.id)) ||
+  null
 
 /** Invoice belum dibayar dan sudah lewat jatuh tempo. */
 export const isOverdue = (invoice, now = Date.now()) =>

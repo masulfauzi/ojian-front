@@ -19,7 +19,7 @@ import {
   STATE_TRIAL,
   productLabel,
 } from '../constants'
-import { coversSemester, isPerStudent, lastValidDate } from '../utils/subscription'
+import { isPerStudent, lastValidDate } from '../utils/subscription'
 
 /** Kartu status satu produk. Produk semester bisa diajukan langganannya; ujian ditagih per event. */
 const props = defineProps({
@@ -27,6 +27,8 @@ const props = defineProps({
   status: { type: Object, required: true },
   /** Semester aktif sekolah, null bila belum ada. */
   semester: { type: Object, default: null },
+  /** Langganan aktif untuk semester aktif (lihat `semesterEntitlement`). */
+  subscription: { type: Object, default: null },
   /** Boleh mengajukan langganan (pengguna sekolah dengan hak create). */
   canSubscribe: { type: Boolean, default: false },
   /** Boleh membuka halaman event ujian. */
@@ -93,9 +95,8 @@ const price = computed(() => {
   }`
 })
 
-const covered = computed(() => coversSemester(props.status, props.semester))
 const showSubscribe = computed(
-  () => props.canSubscribe && !isExam.value && !props.status.pending && !covered.value,
+  () => props.canSubscribe && !isExam.value && !props.status.pending && !props.subscription,
 )
 // Alasan tombol langganan tidak dapat dipakai.
 const blocked = computed(() => {
@@ -138,6 +139,11 @@ const openInvoice = () =>
         </p>
         <p v-if="price" data-testid="product-price">
           <strong>{{ price }}</strong>
+        </p>
+        <p v-if="subscription && status.state === STATE_TRIAL" data-testid="product-subscription">
+          <i class="pi pi-check-circle" aria-hidden="true" /> Langganan semester
+          {{ subscription.semesterLabel }} sudah aktif sampai
+          {{ formatDate(lastValidDate(subscription.validUntil)) }}.
         </p>
         <p v-if="status.pending" data-testid="product-pending">
           <i class="pi pi-clock" aria-hidden="true" /> Langganan

@@ -6,6 +6,7 @@ export { useProductGuard, inactiveReason } from './composables/useProductGuard'
 export { default as ProductLockedBanner } from './components/ProductLockedBanner.vue'
 export { default as InvoiceStatusTag } from './components/InvoiceStatusTag.vue'
 export { default as SubscriptionBanner } from './components/SubscriptionBanner.vue'
+export { ownDate } from './utils/subscription'
 export {
   PRODUCT_CORE,
   PRODUCT_ADMIN,

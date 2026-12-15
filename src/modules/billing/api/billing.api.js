@@ -65,6 +65,13 @@ export async function fetchProducts({ schoolId } = {}) {
   return (unwrap(res) ?? []).map(toProductStatus)
 }
 
+/** Entitlement yang sedang aktif (trial, berbayar, manual) untuk semua produk sekolah. */
+export async function listActiveEntitlements({ schoolId } = {}) {
+  const params = { status: 'active', limit: 100 }
+  if (schoolId) params.school_id = schoolId
+  return unwrapList(await http.get('/billing/entitlements', { params })).items.map(toEntitlement)
+}
+
 /** Jatah trial event ujian sekolah yang belum dipakai: `{ maxParticipants }` atau null. */
 export async function fetchExamTrial({ schoolId } = {}) {
   const exam = (await fetchProducts({ schoolId })).find((s) => s.product === 'exam')

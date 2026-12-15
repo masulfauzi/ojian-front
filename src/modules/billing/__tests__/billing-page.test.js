@@ -20,7 +20,13 @@ import ProductCard from '../components/ProductCard.vue'
 import SubscribeDialog from '../components/SubscribeDialog.vue'
 import routes from '../routes'
 import { useProductStore } from '../stores/product.store'
-import { isOverdue, lastValidDate, ownDate, subscriptionBill } from '../utils/subscription'
+import {
+  isOverdue,
+  lastValidDate,
+  ownDate,
+  semesterEntitlement,
+  subscriptionBill,
+} from '../utils/subscription'
 import BillingPage from '../views/BillingPage.vue'
 import InvoiceDetailPage from '../views/InvoiceDetailPage.vue'
 
@@ -174,6 +180,7 @@ beforeEach(() => {
       meta: { page: 1, limit: 10, total: 25, total_pages: 3 },
     },
     '/billing/invoices/i1': { data: INVOICE },
+    '/billing/entitlements': { data: [], meta: { total: 0, total_pages: 0 } },
     '/billing/payment-instructions': { data: INSTRUCTIONS },
     '/academic-years': { data: [YEAR], meta: { total: 1, total_pages: 1 } },
     '/students': { data: [], meta: { total: 412, total_pages: 412 } },
@@ -215,6 +222,15 @@ describe('util langganan', () => {
       minimumApplied: true,
     })
     expect(subscriptionBill(PLAN.learning, null)).toMatchObject({ quantity: null, total: null })
+  })
+
+  it('semesterEntitlement mencocokkan produk dan semester', () => {
+    const paid = { product: 'admin', semesterId: 'sem1' }
+    const list = [{ product: 'learning', semesterId: null }, paid]
+    expect(semesterEntitlement(list, 'admin', { id: 'sem1' })).toBe(paid)
+    expect(semesterEntitlement(list, 'admin', { id: 'sem2' })).toBeNull()
+    expect(semesterEntitlement(list, 'learning', { id: 'sem1' })).toBeNull()
+    expect(semesterEntitlement(list, 'admin', null)).toBeNull()
   })
 
   it('lewat jatuh tempo hanya untuk invoice belum dibayar', () => {
@@ -331,14 +347,17 @@ describe('ProductCard', () => {
   })
 
   it('aktif untuk semester ini: tanggal terakhir berlaku, tanpa tombol langganan', async () => {
-    await renderCard({
-      product: 'admin',
-      active: true,
-      state: 'active',
-      plan: PLAN.admin,
-      valid_until: '2026-12-19T17:00:00Z',
-      current: entitlement({ semester_id: 'sem1', valid_until: '2026-12-20T00:00:00+07:00' }),
-    })
+    await renderCard(
+      {
+        product: 'admin',
+        active: true,
+        state: 'active',
+        plan: PLAN.admin,
+        valid_until: '2026-12-19T17:00:00Z',
+        current: entitlement({ semester_id: 'sem1', valid_until: '2026-12-20T00:00:00+07:00' }),
+      },
+      { subscription: { semesterId: 'sem1' } },
+    )
     expect(byId('product-validity').text()).toContain('Berlaku sampai 19 Desember 2026')
     expect(byId('product-validity').text()).toContain('Semester Ganjil 2026/2027')
     expect(byId('product-subscribe').exists()).toBe(false)
@@ -503,6 +522,37 @@ describe('BillingPage', () => {
     await flushPromises()
     expect(calls('/billing/products')).toHaveLength(2)
     expect(router.currentRoute.value.fullPath).toBe('/billing/invoices/i1')
+  })
+
+  it('sudah lunas tetapi trial berakhir lebih lambat: tidak menawarkan langganan lagi', async () => {
+    login()
+    api['/billing/products'] = {
+      data: [
+        {
+          product: 'learning',
+          active: true,
+          state: 'trial',
+          plan: PLAN.learning,
+          current: { id: 't', source: 'trial', valid_until: '2026-12-31T10:00:00+07:00' },
+        },
+      ],
+    }
+    api['/billing/entitlements'].data = [
+      {
+        id: 'e1',
+        product: 'learning',
+        status: 'active',
+        source: 'payment',
+        semester_id: 'sem1',
+        semester_label: 'Ganjil 2026/2027',
+        valid_until: '2026-12-20T00:00:00+07:00',
+      },
+    ]
+    await render(BillingPage, '/billing')
+    expect(card('learning').find('[data-testid="product-subscribe"]').exists()).toBe(false)
+    expect(byId('product-subscription').text()).toContain(
+      'Langganan semester Ganjil 2026/2027 sudah aktif sampai 19 Desember 2026',
+    )
   })
 
   it('hanya hak lihat: tanpa tombol berlangganan', async () => {

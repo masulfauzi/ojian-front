@@ -12,7 +12,7 @@ import { usePageVisible } from '@/shared/composables/usePageVisible'
 import { useQueryState } from '@/shared/composables/useQueryState'
 import { SchoolContextBar, useAcademicCalendar, useSchoolContext } from '@/modules/academic'
 import { useCan } from '@/modules/auth'
-import { fetchProducts, listInvoices } from '../api/billing.api'
+import { fetchProducts, listActiveEntitlements, listInvoices } from '../api/billing.api'
 import InvoiceList from '../components/InvoiceList.vue'
 import ProductCard from '../components/ProductCard.vue'
 import SubscribeDialog from '../components/SubscribeDialog.vue'
@@ -25,6 +25,7 @@ import {
   PRODUCT_LEARNING,
 } from '../constants'
 import { useProductStore } from '../stores/product.store'
+import { semesterEntitlement } from '../utils/subscription'
 
 const CARDS = [PRODUCT_ADMIN, PRODUCT_LEARNING, PRODUCT_EXAM]
 
@@ -65,7 +66,19 @@ async function loadPlatformProducts() {
   }
 }
 
+// Langganan aktif per semester (menentukan apakah semester ini masih bisa diajukan). Bila gagal
+// dimuat, backend tetap menolak pengajuan ganda dengan 409.
+const entitlements = ref([])
+let entitlementSeq = 0
+
+async function loadEntitlements() {
+  const seq = ++entitlementSeq
+  const items = await listActiveEntitlements({ schoolId: school.scopeId.value }).catch(() => [])
+  if (seq === entitlementSeq) entitlements.value = items
+}
+
 async function refreshProducts() {
+  if (school.ready.value) loadEntitlements()
   if (!school.isPlatform.value) await store.refresh()
   else if (school.ready.value) await loadPlatformProducts()
 }
@@ -98,6 +111,7 @@ async function loadInvoices() {
 watch(query, () => isActiveRoute() && school.ready.value && loadInvoices(), { immediate: true })
 watch(school.scopeId, () => {
   platformProducts.value = null
+  entitlements.value = []
   if (school.isPlatform.value) refreshProducts()
 })
 
@@ -111,6 +125,7 @@ function refreshAll() {
 onMounted(() => {
   // Saat aplikasi baru dimuat, store sudah sedang memuat dari bootstrap.
   if (!store.loading) refreshProducts()
+  else loadEntitlements()
 })
 usePageVisible(refreshAll)
 
@@ -158,6 +173,9 @@ const onSubscribeFailed = (error) => error.status === 409 && refreshAll()
           :key="status.product"
           :status="status"
           :semester="calendar.activeSemester.value"
+          :subscription="
+            semesterEntitlement(entitlements, status.product, calendar.activeSemester.value)
+          "
           :can-subscribe="canSubscribe && !calendar.loading.value"
           :can-open-events="canEvents.view"
           :link-query="linkQuery"
