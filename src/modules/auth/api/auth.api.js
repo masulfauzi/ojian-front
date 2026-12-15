@@ -51,6 +51,28 @@ export const toSession = (data) => ({
   activeRole: data.active_role ? toRole(data.active_role) : null,
   roles: (data.roles ?? []).map(toRole),
   roleChanged: Boolean(data.role_changed),
+  // Hanya dari /auth/me: sesi ini impersonasi oleh pengguna platform.
+  impersonation: data.impersonation
+    ? {
+        impersonatorUserId: data.impersonation.impersonator_user_id ?? null,
+        sessionId: data.impersonation.session_id ?? null,
+      }
+    : null,
+})
+
+/**
+ * ImpersonationResponse dari POST /platform/impersonate: access token berumur pendek TANPA
+ * refresh token.
+ */
+export const toImpersonation = (data) => ({
+  accessToken: data.access_token,
+  expiresAt: data.access_token_expires_at ?? null,
+  sessionId: data.session_id ?? null,
+  school: data.school
+    ? { id: data.school.id, code: data.school.code, name: data.school.name }
+    : null,
+  user: data.user ? { id: data.user.id, name: data.user.name, username: data.user.username } : null,
+  role: data.role ? toRole(data.role) : null,
 })
 
 /**
@@ -102,6 +124,43 @@ export async function refresh(refreshToken) {
 export async function switchRole(roleId) {
   const res = await http.post('/auth/switch-role', { role_id: roleId })
   return toSession(unwrap(res))
+}
+
+/** SessionResponse (user, role aktif, daftar role, info impersonasi) untuk token saat ini. */
+export async function fetchMe() {
+  const res = await http.get('/auth/me')
+  return toSession(unwrap(res))
+}
+
+const IMPERSONATE_FIELDS = { school_id: 'schoolId', user_id: 'userId' }
+
+/** Super admin platform menyamar sebagai admin sekolah (alasan wajib, dicatat di audit log). */
+export async function impersonate({ schoolId, userId, reason }) {
+  const res = await http
+    .post('/platform/impersonate', { school_id: schoolId, user_id: userId, reason })
+    .catch((error) => {
+      throw remapFieldErrors(error, IMPERSONATE_FIELDS)
+    })
+  return toImpersonation(unwrap(res))
+}
+
+/**
+ * Hentikan sesi impersonasi dengan token impersonasi itu sendiri (body kosong). Tidak memicu
+ * refresh/pemulihan saat 401 (sesi sudah berakhir) dan tanpa toast terpusat.
+ */
+export async function stopImpersonation(accessToken) {
+  const res = await http.post(
+    '/platform/impersonate/stop',
+    {},
+    {
+      skipAuth: true,
+      skipAuthRefresh: true,
+      skipErrorNotice: true,
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  )
+  const data = unwrap(res) ?? {}
+  return { sessionId: data.session_id ?? null, alreadyEnded: Boolean(data.already_ended) }
 }
 
 export async function fetchMenus() {

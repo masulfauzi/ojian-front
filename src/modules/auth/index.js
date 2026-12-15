@@ -10,3 +10,4 @@ export {
   ROLE_STUDENT,
   SYSTEM_ROLE_CODES,
 } from '@/shared/constants/roles'
+export { default as ImpersonationBanner } from './components/ImpersonationBanner.vue'

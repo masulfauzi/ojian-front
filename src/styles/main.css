@@ -2606,14 +2606,13 @@ img.media-missing {
   overflow-x: auto;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius);
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(3.25rem - 1px),
-      var(--app-border) calc(3.25rem - 1px),
-      var(--app-border) 3.25rem
-    );
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(3.25rem - 1px),
+    var(--app-border) calc(3.25rem - 1px),
+    var(--app-border) 3.25rem
+  );
   background-position: 0 2.5rem;
 }
 
@@ -2938,4 +2937,30 @@ button.timetable__list-item {
 .app-banner__hint {
   font-size: 0.875rem;
   color: var(--app-text-muted);
+}
+
+/* ---- Banner impersonasi (permanen, di atas topbar) ---- */
+.dashboard-layout__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.impersonation-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  color: #fff;
+  background: var(--p-red-600);
+}
+
+.impersonation-banner__text {
+  flex: 1 1 auto;
+}
+
+.impersonation-banner__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }

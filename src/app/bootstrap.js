@@ -14,6 +14,9 @@ export function wireAuth({ pinia, router }) {
   setAuthHandlers({
     getAccessToken: () => auth.accessToken,
     refreshTokens: () => auth.refresh(),
+    // Token impersonasi tidak pernah di-refresh; 401 → kembali ke sesi platform (lihat layout).
+    canRefresh: () => !auth.isImpersonating,
+    onTokenRejected: () => auth.handleTokenRejected(),
     onUnauthorized: () => {
       auth.clearSession()
       // Saat sesi sedang dipulihkan, guard yang akan mengarahkan ke login.
