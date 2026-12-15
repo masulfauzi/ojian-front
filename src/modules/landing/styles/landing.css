@@ -443,6 +443,11 @@
   line-height: 1.55;
 }
 
+/* Ajakan daftar di bawah tombol hero */
+.landing-hero__text .landing-cta__register {
+  margin: 1rem 0 0;
+}
+
 /* Produk dan trial */
 .product-grid {
   display: grid;

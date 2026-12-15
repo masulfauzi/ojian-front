@@ -55,7 +55,7 @@ function preloadLanding() {
           })),
           ...css.map((file) => ({
             tag: 'link',
-            attrs: { rel: 'preload', as: 'style', href: `/${file}` },
+            attrs: { rel: 'preload', as: 'style', crossorigin: '', href: `/${file}` },
             injectTo: 'head',
           })),
         ]
