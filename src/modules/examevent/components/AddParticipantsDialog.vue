@@ -131,7 +131,8 @@ async function save() {
       </dl>
       <p class="text-muted">
         Siswa menjadi peserta event setelah invoice lunas. Setelah itu buka jadwal yang sudah
-        dipublikasikan lalu pilih <strong>Sinkronkan dari kelas</strong>.
+        dipublikasikan lalu pilih <strong>Sinkronkan dari kelas</strong>, atau
+        <strong>Tambah peserta</strong> untuk siswa di luar kelas jadwal.
       </p>
     </div>
 

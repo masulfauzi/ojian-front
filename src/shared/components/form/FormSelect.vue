@@ -23,11 +23,14 @@ const id = useId()
 const { value, errorMessage, handleBlur } = useField(() => props.name)
 </script>
 
+<!-- Combobox PrimeVue berupa <span>, sehingga <label for> tidak memberinya nama: label dan nilai
+     terpilih dirujuk lewat aria-labelledby. -->
 <template>
   <FormField :id="id" :label="label" :error="errorMessage" :hint="hint" :required="required">
     <Select
       v-model="value"
       :input-id="id"
+      :aria-labelledby="label ? `${id}-label ${id}` : undefined"
       :options="options"
       :option-label="optionLabel"
       :option-value="optionValue"

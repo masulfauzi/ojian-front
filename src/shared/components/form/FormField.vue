@@ -11,7 +11,7 @@ defineProps({
 
 <template>
   <div class="form-field">
-    <label v-if="label" :for="id" class="form-field__label">
+    <label v-if="label" :id="`${id}-label`" :for="id" class="form-field__label">
       {{ label }}<span v-if="required" class="form-field__required" aria-hidden="true">*</span>
     </label>
     <slot />
