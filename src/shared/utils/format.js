@@ -25,3 +25,6 @@ export function formatNumber(value, options = {}) {
   const number = Number(value)
   return Number.isFinite(number) ? new Intl.NumberFormat(LOCALE, options).format(number) : '-'
 }
+
+/** 1030000 → "Rp1.030.000". */
+export const formatRupiah = (value) => `Rp${formatNumber(value ?? 0)}`

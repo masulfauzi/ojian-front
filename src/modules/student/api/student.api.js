@@ -117,6 +117,12 @@ export async function listActiveStudents({ schoolId, semesterId } = {}) {
   }
 }
 
+/** Jumlah siswa aktif sekolah (dasar kuantitas langganan per siswa). */
+export async function countActiveStudents({ schoolId } = {}) {
+  const { meta } = await listStudents({ schoolId, status: 'active', limit: 1 })
+  return meta.total
+}
+
 export async function getStudent(id, { schoolId } = {}) {
   const res = await http.get(`/students/${id}`, { params: scoped(schoolId) })
   return toStudent(unwrap(res))
