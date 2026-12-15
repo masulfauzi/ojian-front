@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/shared/api/errors'
-import { EVENT_NOT_ACTIVE_MESSAGE, startErrorMessage } from '../utils/startError'
+import { EVENT_NOT_ACTIVE_MESSAGE, isEventNotActive, startErrorMessage } from '../utils/startError'
 
 describe('startErrorMessage', () => {
-  it('event tidak aktif: pesan jelas (400 tanpa kode, atau kode domain)', () => {
-    const plain = new ApiError({
-      status: 400,
-      message: 'Event ujian tidak aktif; pengerjaan tidak dapat dimulai',
-    })
+  it('event tidak aktif dikenali dari kode, bukan dari teks pesan', () => {
     const coded = new ApiError({ status: 409, message: 'x', code: 'EXAM_EVENT_NOT_ACTIVE' })
-    expect(startErrorMessage(plain)).toBe(EVENT_NOT_ACTIVE_MESSAGE)
+    const plain = new ApiError({ status: 400, message: 'Event ujian tidak aktif' })
+    expect(isEventNotActive(coded)).toBe(true)
     expect(startErrorMessage(coded)).toBe(EVENT_NOT_ACTIVE_MESSAGE)
+    expect(isEventNotActive(plain)).toBe(false)
+    expect(startErrorMessage(plain)).toBe('Event ujian tidak aktif')
   })
 
   it('penolakan lain tetap memakai pesannya sendiri', () => {
