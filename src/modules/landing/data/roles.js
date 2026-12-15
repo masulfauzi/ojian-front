@@ -28,6 +28,28 @@ export const ROLES = [
     ],
   },
   {
+    id: 'peran-kepala-sekolah',
+    icon: 'pi pi-star',
+    title: 'Kepala Sekolah',
+    abilities: [
+      'Melihat rekap presensi semua kelas, tanpa foto selfie dan lokasi siswa',
+      'Melihat rekap jurnal, jadwal guru, dan beban mengajar',
+      'Melihat jadwal dan hasil ujian seluruh sekolah',
+      'Memverifikasi perangkat pembelajaran dan melihat rekap kelengkapannya',
+    ],
+  },
+  {
+    id: 'peran-wakasek-kurikulum',
+    icon: 'pi pi-sitemap',
+    title: 'Wakasek Kurikulum',
+    abilities: [
+      'Mengisi struktur kurikulum dan membagi tugas mengajar',
+      'Mengatur tugas tambahan dan memantau beban mengajar guru',
+      'Menyusun jadwal guru dan melihat rekap jurnal',
+      'Menentukan jenis perangkat dan batas waktunya, lalu memverifikasi perangkat guru',
+    ],
+  },
+  {
     id: 'peran-admin-presensi',
     icon: 'pi pi-check-square',
     title: 'Admin Presensi',

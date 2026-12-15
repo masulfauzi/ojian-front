@@ -71,6 +71,8 @@ describe('data landing', () => {
     expect(ROLES.map((r) => r.title)).toEqual([
       'Siswa',
       'Guru',
+      'Kepala Sekolah',
+      'Wakasek Kurikulum',
       'Admin Presensi',
       'Admin Sekolah',
       'Super Admin',

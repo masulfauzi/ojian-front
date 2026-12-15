@@ -404,7 +404,7 @@ export const PILLARS = [
         id: 'akses-peran',
         title: 'Banyak peran',
         summary:
-          'Super Admin, Admin Sekolah, Guru, Siswa, dan Admin Presensi, ditambah peran kustom per sekolah.',
+          'Super Admin, Admin Sekolah, Kepala Sekolah, Wakasek Kurikulum, Guru, Siswa, dan Admin Presensi, ditambah peran kustom per sekolah.',
         status: 'available',
         routePath: '/roles',
       },
