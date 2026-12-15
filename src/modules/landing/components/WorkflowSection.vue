@@ -13,7 +13,7 @@ const WorkflowTabs = defineAsyncComponent(() => import('./WorkflowTabs.vue'))
         id="alur-judul"
         eyebrow="Alur kerja"
         title="Dari persiapan sampai laporan"
-        lead="Tiga alur yang paling sering dipakai sekolah setiap hari."
+        lead="Empat alur yang paling sering dipakai sekolah."
       />
       <div class="landing-lazy landing-lazy--workflow"><WorkflowTabs /></div>
     </div>

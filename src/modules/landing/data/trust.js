@@ -36,7 +36,8 @@ export const TRUST_POINTS = [
   {
     id: 'aman-riwayat',
     icon: 'pi pi-history',
-    title: 'Koreksi tercatat',
-    summary: 'Koreksi data presensi wajib beralasan dan tercatat riwayatnya.',
+    title: 'Perubahan tercatat',
+    summary:
+      'Koreksi presensi wajib beralasan, dan perubahan data penting dapat dilihat di audit log sekolah.',
   },
 ]

@@ -8,9 +8,9 @@ export default [
     meta: {
       layout: 'landing',
       requiresAuth: false,
-      title: 'Ujian online, presensi, dan jurnal mengajar',
+      title: 'Ujian, pembelajaran, dan administrasi guru',
       description:
-        'Platform sekolah terpadu: bank soal dan ujian online, presensi selfie dan izin online, jurnal mengajar dengan laporan Excel, serta data akademik dan hak akses per peran.',
+        'Platform sekolah terpadu: ujian online per event, presensi selfie dan izin online, jurnal mengajar, pembagian jam mengajar, SK, dan perangkat pembelajaran.',
     },
   },
 ]

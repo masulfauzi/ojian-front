@@ -23,6 +23,7 @@ export const ROLES = [
       'Menilai jawaban uraian',
       'Mengisi jurnal mengajar dan melihat kehadiran siswa dari jurnal',
       'Mengekspor laporan Excel dan membentuk jadwal mengajar',
+      'Melihat tugas mengajar dan mengunggah perangkat pembelajaran',
       'Wali kelas melihat rekap presensi kelasnya',
     ],
   },
@@ -43,15 +44,22 @@ export const ROLES = [
     title: 'Admin Sekolah',
     abilities: [
       'Mengelola pengguna, siswa, kelas, tahun pelajaran, semester, dan mata pelajaran',
+      'Membuat event ujian dan memilih kelas sasarannya',
+      'Membagi tugas mengajar, mengunduh SK, dan memverifikasi perangkat',
       'Mengatur peran kustom dan hak akses',
       'Mengatur presensi dan jurnal',
       'Melihat rekap jurnal dan jadwal guru',
+      'Mengajukan langganan dan mengunduh invoice',
     ],
   },
   {
     id: 'peran-super-admin',
     icon: 'pi pi-shield',
     title: 'Super Admin',
-    abilities: ['Mengelola sekolah', 'Mengelola menu', 'Mengelola peran sistem lintas sekolah'],
+    abilities: [
+      'Mengelola sekolah, langganan, dan tagihan',
+      'Mengelola menu',
+      'Mengelola peran sistem lintas sekolah',
+    ],
   },
 ]

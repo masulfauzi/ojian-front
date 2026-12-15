@@ -12,6 +12,7 @@ import StepPanels from 'primevue/steppanels'
 import Stepper from 'primevue/stepper'
 import { useNotify } from '@/shared/composables/useNotify'
 import { useServerErrors } from '@/shared/composables/useServerErrors'
+import { TRIAL_DAYS, TRIAL_EXAM_MAX_PARTICIPANTS } from '@/shared/constants/trial'
 import { useAuthStore } from '@/modules/auth'
 import { checkNpsn, conflictField, registerSchool } from '../api/registration.api'
 import AdminStep from '../components/AdminStep.vue'
@@ -142,6 +143,17 @@ const summary = computed(() => ({
         Daftarkan sekolah Anda dan buat akun admin sekolah. Setelah terdaftar Anda langsung masuk.
       </p>
     </div>
+
+    <Message
+      severity="info"
+      :closable="false"
+      icon="pi pi-gift"
+      class="registration-error"
+      data-trial
+    >
+      Sekolah baru mendapat masa coba {{ TRIAL_DAYS }} hari untuk Administrasi dan Pembelajaran,
+      ditambah 1 event ujian gratis untuk maksimal {{ TRIAL_EXAM_MAX_PARTICIPANTS }} peserta.
+    </Message>
 
     <Message v-if="formError" severity="error" :closable="false" class="registration-error">
       {{ formError }}

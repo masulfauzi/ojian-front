@@ -9,6 +9,7 @@ import HeroSection from '../components/HeroSection.vue'
 import LandingFooter from '../components/LandingFooter.vue'
 import LandingHeader from '../components/LandingHeader.vue'
 import PillarsOverview from '../components/PillarsOverview.vue'
+import ProductsSection from '../components/ProductsSection.vue'
 import QuestionTypesSection from '../components/QuestionTypesSection.vue'
 import RolesSection from '../components/RolesSection.vue'
 import SectionHeading from '../components/SectionHeading.vue'
@@ -33,6 +34,7 @@ useReveal(root)
     <LandingHeader :links="NAV_LINKS" :active="active" />
     <main id="konten" tabindex="-1" class="landing-main">
       <HeroSection />
+      <ProductsSection />
       <PillarsOverview />
       <section id="fitur" class="landing-section" aria-labelledby="fitur-judul">
         <div class="landing-container">

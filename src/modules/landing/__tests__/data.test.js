@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FAQ } from '../data/faq'
 import { NAV_LINKS } from '../data/navigation'
 import { PILLARS } from '../data/pillars'
+import { PRODUCTS, TRIAL_POINTS } from '../data/products'
 import { QUESTION_TYPES } from '../data/questionTypes'
 import { ROLES } from '../data/roles'
 import { TRUST_POINTS } from '../data/trust'
@@ -26,6 +27,18 @@ const strings = (value) =>
         ? Object.values(value).flatMap(strings)
         : []
 
+const CONTENT = {
+  PILLARS,
+  PRODUCTS,
+  TRIAL_POINTS,
+  QUESTION_TYPES,
+  WORKFLOWS,
+  ROLES,
+  TRUST_POINTS,
+  FAQ,
+  NAV_LINKS,
+}
+
 describe('data landing', () => {
   it('id unik di seluruh berkas data', () => {
     const ids = [
@@ -36,6 +49,7 @@ describe('data landing', () => {
       ...ROLES.map((r) => r.id),
       ...TRUST_POINTS.map((t) => t.id),
       ...FAQ.map((f) => f.id),
+      ...PRODUCTS.map((p) => p.id),
     ]
     const dupes = ids.filter((id, i) => ids.indexOf(id) !== i)
     expect(dupes).toEqual([])
@@ -53,7 +67,7 @@ describe('data landing', () => {
       expect(item.summary.trim(), item.id).not.toBe('')
     }
     expect(QUESTION_TYPES).toHaveLength(14)
-    expect(WORKFLOWS).toHaveLength(3)
+    expect(WORKFLOWS).toHaveLength(4)
     expect(ROLES.map((r) => r.title)).toEqual([
       'Siswa',
       'Guru',
@@ -65,7 +79,7 @@ describe('data landing', () => {
   })
 
   it('teks tanpa HTML', () => {
-    const all = strings({ PILLARS, QUESTION_TYPES, WORKFLOWS, ROLES, TRUST_POINTS, FAQ, NAV_LINKS })
+    const all = strings(CONTENT)
     const withHtml = all.filter((text) => /<[a-z/!]/i.test(text))
     expect(withHtml).toEqual([])
   })
@@ -78,6 +92,23 @@ describe('data landing', () => {
       missing,
       `Fitur ditandai tersedia tetapi rutenya tidak ada: ${missing.join(', ')}`,
     ).toEqual([])
+  })
+
+  it('penjaga klaim: halaman tiap produk ada dan tidak terdaftar pada produk lain', () => {
+    const products = new Map(moduleRoutes.map((r) => [r.path, r.meta?.product ?? 'exam']))
+    for (const item of PRODUCTS) {
+      for (const path of item.routePaths) expect(products.get(path), path).toBe(item.product)
+    }
+  })
+
+  it('trial mengikuti ketentuan backend: 30 hari dan satu event gratis maksimal 50 peserta', () => {
+    expect(TRIAL_POINTS[0]).toContain('30 hari')
+    expect(TRIAL_POINTS[1]).toContain('maksimal 50 peserta')
+  })
+
+  it('harga tidak ditampilkan', () => {
+    const priced = strings(CONTENT).filter((text) => /\bRp\s?\d|\bharga\b|\brupiah\b/i.test(text))
+    expect(priced).toEqual([])
   })
 
   it('FAQ jenis soal menyebut jenis yang segera hadir', () => {

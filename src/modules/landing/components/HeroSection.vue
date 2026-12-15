@@ -1,5 +1,6 @@
 <script setup>
 import Button from 'primevue/button'
+import { TRIAL_DAYS } from '@/shared/constants/trial'
 import CtaButton from './CtaButton.vue'
 import HeroMockup from './HeroMockup.vue'
 </script>
@@ -10,11 +11,11 @@ import HeroMockup from './HeroMockup.vue'
       <div class="landing-hero__text">
         <span class="landing-eyebrow">Platform sekolah terpadu</span>
         <h1 id="hero-title" class="landing-hero__title">
-          Ujian online, presensi, dan jurnal mengajar dalam satu platform
+          Ujian, pembelajaran, dan administrasi guru dalam satu platform
         </h1>
         <p class="landing-hero__lead">
-          Dirancang untuk sekolah di Indonesia: guru menyusun dan menjadwalkan ujian, siswa presensi
-          lewat selfie dan mengajukan izin dari ponsel, dan laporan mengajar siap dicetak ke Excel.
+          Dirancang untuk sekolah di Indonesia: ujian resmi per event, presensi siswa dan jurnal
+          mengajar, sampai pembagian jam mengajar dan perangkat pembelajaran.
         </p>
         <div class="landing-hero__actions">
           <CtaButton size="large" />
@@ -28,6 +29,12 @@ import HeroMockup from './HeroMockup.vue'
             outlined
           />
         </div>
+        <p class="landing-cta__register">
+          Sekolah Anda belum terdaftar?
+          <RouterLink :to="{ name: 'register-school' }"
+            >Daftar dan coba {{ TRIAL_DAYS }} hari</RouterLink
+          >
+        </p>
       </div>
       <HeroMockup />
     </div>

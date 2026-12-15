@@ -443,6 +443,57 @@
   line-height: 1.55;
 }
 
+/* Produk dan trial */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.product-card__summary {
+  margin: 0 0 1rem;
+  line-height: 1.6;
+}
+
+.check-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.check-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  line-height: 1.5;
+}
+
+.check-list i {
+  color: var(--p-primary-color);
+  font-size: 0.85rem;
+}
+
+.trial-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--app-radius);
+  background: var(--landing-tint);
+}
+
+.trial-box__title {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.trial-box__link {
+  color: var(--p-primary-700);
+  font-weight: 600;
+}
+
 /* Jenis soal */
 .qtype-grid {
   display: grid;
@@ -702,7 +753,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .feature-groups {
+  .feature-groups,
+  .product-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

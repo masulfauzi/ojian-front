@@ -1,7 +1,32 @@
+import { TRIAL_DAYS, TRIAL_EXAM_MAX_PARTICIPANTS } from '@/shared/constants/trial'
+
 // Pertanyaan umum. Jawaban hanya menyebut fakta yang tersedia; fitur yang belum ada disebut
 // "segera hadir".
 
 export const FAQ = [
+  {
+    id: 'faq-trial',
+    question: 'Apa yang didapat saat mendaftarkan sekolah?',
+    answer: `Administrasi dan Pembelajaran aktif ${TRIAL_DAYS} hari sejak pendaftaran, ditambah satu event ujian gratis untuk maksimal ${TRIAL_EXAM_MAX_PARTICIPANTS} peserta.`,
+  },
+  {
+    id: 'faq-langganan-habis',
+    question: 'Apa yang terjadi bila masa coba atau langganan berakhir?',
+    answer:
+      'Data tetap bisa dilihat, tetapi tidak bisa ditambah atau diubah di produk yang tidak aktif. Data siswa, kelas, dan pengguna tetap bisa dikelola.',
+  },
+  {
+    id: 'faq-event',
+    question: 'Apa itu event ujian?',
+    answer:
+      'Wadah satu ujian resmi, misalnya PTS atau PAS, dengan kelas sasaran dan rentang tanggal maksimal 31 hari. Semua jadwal, termasuk susulan dan remedial, dibuat di dalam event.',
+  },
+  {
+    id: 'faq-bayar',
+    question: 'Bagaimana cara membayar?',
+    answer:
+      'Sistem menerbitkan invoice yang bisa diunduh dalam PDF. Sekolah membayar lewat transfer, lalu pengelola platform mengonfirmasi dan produk atau event menjadi aktif.',
+  },
   {
     id: 'faq-jenis-soal',
     question: 'Apa saja jenis soal yang didukung?',

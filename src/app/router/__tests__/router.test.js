@@ -185,7 +185,7 @@ describe('router', () => {
   it('judul dan meta description mengikuti meta rute', async () => {
     document.head.innerHTML = '<meta name="description" content="bawaan">'
     await router.push('/')
-    expect(document.title).toMatch(/^Ujian online, presensi, dan jurnal mengajar · /)
+    expect(document.title).toMatch(/^Ujian, pembelajaran, dan administrasi guru · /)
     expect(document.querySelector('meta[name="description"]').getAttribute('content')).toMatch(
       /^Platform sekolah terpadu/,
     )

@@ -1,4 +1,4 @@
-// Tiga alur kerja yang ditampilkan sebagai lini masa.
+// Empat alur kerja yang ditampilkan sebagai lini masa.
 
 export const WORKFLOWS = [
   {
@@ -6,6 +6,11 @@ export const WORKFLOWS = [
     icon: 'pi pi-file-edit',
     title: 'Ujian',
     steps: [
+      {
+        id: 'alur-ujian-event',
+        title: 'Buat event ujian',
+        summary: 'Tentukan jenis, tanggal, dan kelas sasaran, lalu ajukan.',
+      },
       {
         id: 'alur-ujian-1',
         title: 'Susun bank soal',
@@ -19,7 +24,7 @@ export const WORKFLOWS = [
       {
         id: 'alur-ujian-3',
         title: 'Jadwalkan',
-        summary: 'Tentukan kelas, waktu, pengacakan, dan token bila perlu.',
+        summary: 'Pilih event, kelas, waktu, pengacakan, dan token bila perlu.',
       },
       {
         id: 'alur-ujian-4',
@@ -104,6 +109,38 @@ export const WORKFLOWS = [
         id: 'alur-jurnal-5',
         title: 'Koreksi dan kunci jadwal',
         summary: 'Perbaiki slot manual dan kunci yang sudah benar.',
+      },
+    ],
+  },
+  {
+    id: 'alur-administrasi',
+    icon: 'pi pi-briefcase',
+    title: 'Administrasi guru',
+    steps: [
+      {
+        id: 'alur-administrasi-1',
+        title: 'Isi struktur kurikulum',
+        summary: 'Jam pelajaran per mata pelajaran dan tingkat.',
+      },
+      {
+        id: 'alur-administrasi-2',
+        title: 'Bagi tugas mengajar',
+        summary: 'Lewat matriks, impor Excel, atau salin semester lain.',
+      },
+      {
+        id: 'alur-administrasi-3',
+        title: 'Unduh SK',
+        summary: 'PDF atau Excel, siap ditandatangani.',
+      },
+      {
+        id: 'alur-administrasi-4',
+        title: 'Guru mengunggah perangkat',
+        summary: 'Kewajiban muncul sesuai tugas mengajarnya.',
+      },
+      {
+        id: 'alur-administrasi-5',
+        title: 'Verifikasi dan pantau',
+        summary: 'Terima atau minta revisi, lalu lihat rekap kelengkapan.',
       },
     ],
   },

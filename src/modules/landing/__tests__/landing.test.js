@@ -59,8 +59,8 @@ afterEach(() => {
 describe('LandingPage', () => {
   it('merender hero, semua bagian, dan semua pilar beserta fiturnya', async () => {
     const wrapper = await mountPage()
-    expect(wrapper.find('h1').text()).toContain('Ujian online, presensi, dan jurnal mengajar')
-    for (const id of ['fitur', 'jenis-soal', 'alur', 'peran', 'keamanan', 'faq']) {
+    expect(wrapper.find('h1').text()).toContain('Ujian, pembelajaran, dan administrasi guru')
+    for (const id of ['produk', 'fitur', 'jenis-soal', 'alur', 'peran', 'keamanan', 'faq']) {
       expect(wrapper.find(`#${id}`).exists(), id).toBe(true)
     }
     for (const pillar of PILLARS) {

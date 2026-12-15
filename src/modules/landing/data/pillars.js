@@ -10,6 +10,14 @@ export const PILLARS = [
     tagline: 'Dari bank soal sampai hasil, dalam satu alur.',
     features: [
       {
+        id: 'ujian-event',
+        title: 'Event ujian resmi',
+        summary:
+          'Kelompokkan jadwal PTS, PAS, ujian sekolah, atau try out dalam satu event dengan kelas sasaran dan daftar peserta. Event ditutup otomatis setelah tanggal selesai.',
+        status: 'available',
+        routePath: '/exam-events',
+      },
+      {
         id: 'ujian-bank-soal',
         title: 'Bank soal berversi',
         summary:
@@ -245,6 +253,83 @@ export const PILLARS = [
     ],
   },
   {
+    id: 'administrasi-guru',
+    icon: 'pi pi-briefcase',
+    title: 'Administrasi Guru',
+    tagline: 'Pembagian jam mengajar sampai perangkat terkumpul.',
+    features: [
+      {
+        id: 'admin-kurikulum',
+        title: 'Struktur kurikulum',
+        summary:
+          'Jam pelajaran per minggu tiap mata pelajaran dan tingkat, sebagai acuan pembagian tugas.',
+        status: 'available',
+        routePath: '/curriculum-structure',
+      },
+      {
+        id: 'admin-penugasan',
+        title: 'Pembagian tugas mengajar',
+        summary:
+          'Atur guru, kelas, mata pelajaran, dan jam dalam matriks. Kelas tanpa guru serta jam yang kurang atau lebih langsung terlihat.',
+        status: 'available',
+        routePath: '/teaching-assignments',
+      },
+      {
+        id: 'admin-impor',
+        title: 'Impor Excel dan salin semester',
+        summary:
+          'Isi penugasan dari templat Excel atau salin dari semester lain, dengan pratinjau sebelum disimpan.',
+        status: 'available',
+        routePath: '/teaching-assignments',
+      },
+      {
+        id: 'admin-sk',
+        title: 'SK pembagian tugas',
+        summary: 'Unduh SK dan lampirannya dalam PDF atau Excel.',
+        status: 'available',
+        routePath: '/teaching-assignments',
+      },
+      {
+        id: 'admin-beban',
+        title: 'Tugas tambahan dan rekap beban',
+        summary:
+          'Total jam mengajar dan tugas tambahan per guru, dengan penanda di bawah atau di atas batas yang diatur sekolah.',
+        status: 'available',
+        routePath: '/workload-recap',
+      },
+      {
+        id: 'admin-beban-saya',
+        title: 'Tugas mengajar saya',
+        summary: 'Guru melihat tugas, total jam, dan realisasinya dari jurnal.',
+        status: 'available',
+        routePath: '/my-teaching-load',
+      },
+      {
+        id: 'admin-perangkat',
+        title: 'Pengumpulan perangkat pembelajaran',
+        summary:
+          'Kewajiban dibuat dari penugasan. Guru mengunggah berkas dan mengajukannya sebelum batas waktu.',
+        status: 'available',
+        routePath: '/my-learning-docs',
+      },
+      {
+        id: 'admin-verifikasi',
+        title: 'Verifikasi perangkat',
+        summary: 'Peninjau menerima atau meminta revisi dengan catatan.',
+        status: 'available',
+        routePath: '/learning-doc-review',
+      },
+      {
+        id: 'admin-kelengkapan',
+        title: 'Rekap kelengkapan',
+        summary:
+          'Persentase kelengkapan per guru, mata pelajaran, dan jenis perangkat, dengan ekspor Excel.',
+        status: 'available',
+        routePath: '/learning-doc-recap',
+      },
+    ],
+  },
+  {
     id: 'akademik',
     icon: 'pi pi-building',
     title: 'Akademik dan Data Sekolah',
@@ -293,6 +378,20 @@ export const PILLARS = [
         status: 'available',
         routePath: '/holidays',
       },
+      {
+        id: 'multi-zona',
+        title: 'Zona waktu per sekolah',
+        summary: 'Jadwal dan presensi mengikuti WIB, WITA, atau WIT sesuai sekolah.',
+        status: 'available',
+        routePath: '/schools',
+      },
+      {
+        id: 'multi-pengaturan',
+        title: 'Pengaturan per sekolah',
+        summary: 'Presensi, jurnal, hari libur, dan peran kustom diatur sendiri oleh tiap sekolah.',
+        status: 'available',
+        routePath: '/attendance/settings',
+      },
     ],
   },
   {
@@ -338,34 +437,20 @@ export const PILLARS = [
         status: 'available',
         routePath: '/users',
       },
-    ],
-  },
-  {
-    id: 'multi-sekolah',
-    icon: 'pi pi-sitemap',
-    title: 'Multi-Sekolah',
-    tagline: 'Satu platform, data tiap sekolah terpisah.',
-    features: [
+      {
+        id: 'akses-audit',
+        title: 'Audit log sekolah',
+        summary:
+          'Admin melihat siapa mengubah apa dan kapan, lengkap dengan data sebelum dan sesudahnya.',
+        status: 'available',
+        routePath: '/audit-logs',
+      },
       {
         id: 'multi-banyak',
         title: 'Banyak sekolah dalam satu platform',
         summary: 'Data tiap sekolah terpisah dan hanya terlihat oleh sekolah itu.',
         status: 'available',
         routePath: '/schools',
-      },
-      {
-        id: 'multi-zona',
-        title: 'Zona waktu per sekolah',
-        summary: 'Jadwal dan presensi mengikuti WIB, WITA, atau WIT sesuai sekolah.',
-        status: 'available',
-        routePath: '/schools',
-      },
-      {
-        id: 'multi-pengaturan',
-        title: 'Pengaturan per sekolah',
-        summary: 'Presensi, jurnal, hari libur, dan peran kustom diatur sendiri oleh tiap sekolah.',
-        status: 'available',
-        routePath: '/attendance/settings',
       },
     ],
   },
