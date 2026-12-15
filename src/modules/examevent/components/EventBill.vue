@@ -1,6 +1,5 @@
 <script setup>
-import { formatNumber } from '@/shared/utils/format'
-import { formatRupiah } from '../utils/bill'
+import { formatNumber, formatRupiah } from '@/shared/utils/format'
 
 // Rincian tagihan pengajuan event (lihat `submitBill`).
 defineProps({

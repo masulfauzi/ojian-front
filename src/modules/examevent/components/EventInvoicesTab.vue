@@ -1,17 +1,15 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Message from 'primevue/message'
-import Tag from 'primevue/tag'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import { useNotify } from '@/shared/composables/useNotify'
-import { formatDate, formatNumber } from '@/shared/utils/format'
-import { BILLING_PATH, listEventInvoices } from '@/modules/billing'
+import { formatDate, formatNumber, formatRupiah } from '@/shared/utils/format'
+import { InvoiceStatusTag, listEventInvoices } from '@/modules/billing'
 import { STATUS_AWAITING_PAYMENT } from '../constants'
-import { formatRupiah } from '../utils/bill'
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -25,15 +23,9 @@ const notify = useNotify()
 const invoices = ref([])
 const loading = ref(false)
 
-const STATUS = {
-  unpaid: { label: 'Belum dibayar', severity: 'warn' },
-  paid: { label: 'Lunas', severity: 'success' },
-  void: { label: 'Dibatalkan', severity: 'secondary' },
-}
 const KIND = { exam_event: 'Peserta awal', exam_event_addon: 'Peserta tambahan' }
 
-// Halaman Langganan & Tagihan menyusul (F2): tautan hanya tampil bila route-nya sudah ada.
-const hasBillingPage = computed(() => router.getRoutes().some((r) => r.path === BILLING_PATH))
+const linkQuery = () => (props.schoolId ? { school_id: props.schoolId } : {})
 
 watch(
   () => [props.event.id, props.event.status, props.version],
@@ -56,13 +48,13 @@ watch(
     <Message v-if="event.status === STATUS_AWAITING_PAYMENT" severity="info" :closable="false">
       Event aktif setelah pembayaran dikonfirmasi oleh tim Mulang.id.
     </Message>
-    <div v-if="hasBillingPage" class="toolbar">
+    <div class="toolbar">
       <Button
         label="Buka Langganan & Tagihan"
         icon="pi pi-wallet"
         severity="secondary"
         outlined
-        @click="router.push(BILLING_PATH)"
+        @click="router.push({ name: 'billing', query: linkQuery() })"
       />
     </div>
     <DataTable :value="invoices" :loading="loading" data-key="id" size="small" striped-rows>
@@ -75,7 +67,11 @@ watch(
       </template>
       <Column header="Invoice">
         <template #body="{ data }">
-          {{ data.number }}
+          <RouterLink
+            class="link-strong"
+            :to="{ name: 'invoice-detail', params: { id: data.id }, query: linkQuery() }"
+            >{{ data.number }}</RouterLink
+          >
           <div class="text-muted">{{ KIND[data.kind] ?? data.kind }}</div>
         </template>
       </Column>
@@ -89,10 +85,7 @@ watch(
       </Column>
       <Column header="Status">
         <template #body="{ data }">
-          <Tag
-            :value="STATUS[data.status]?.label ?? data.status"
-            :severity="STATUS[data.status]?.severity"
-          />
+          <InvoiceStatusTag :invoice="data" />
           <div v-if="data.voidReason" class="text-muted">{{ data.voidReason }}</div>
         </template>
       </Column>

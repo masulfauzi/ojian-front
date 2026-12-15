@@ -11,11 +11,10 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import { useNotify } from '@/shared/composables/useNotify'
-import { formatNumber } from '@/shared/utils/format'
+import { formatNumber, formatRupiah } from '@/shared/utils/format'
 import { listActiveStudents } from '@/modules/student'
 import { listEventStudents, requestParticipants } from '../api/examevent.api'
 import { MAX_ADDON_STUDENTS } from '../constants'
-import { formatRupiah } from '../utils/bill'
 
 // Minta peserta tambahan untuk event aktif: pilih siswa aktif yang belum terdaftar → invoice
 // tambahan. Siswa baru menjadi peserta setelah invoice lunas.

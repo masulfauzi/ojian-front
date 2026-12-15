@@ -1,8 +1,3 @@
-import { formatNumber } from '@/shared/utils/format'
-
-/** 1030000 → "Rp1.030.000". */
-export const formatRupiah = (value) => `Rp${formatNumber(value ?? 0)}`
-
 /**
  * Rincian tagihan saat event draft diajukan: siswa aktif kelas sasaran × harga berlaku. Jatah trial
  * (event pertama sekolah baru, peserta ≤ batas) membuat tagihan Rp0 dan event langsung aktif.

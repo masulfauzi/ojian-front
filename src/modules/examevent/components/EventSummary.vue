@@ -1,8 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { formatNumber } from '@/shared/utils/format'
+import { formatNumber, formatRupiah } from '@/shared/utils/format'
 import { STATUS_DRAFT } from '../constants'
-import { formatRupiah } from '../utils/bill'
 
 const props = defineProps({
   event: { type: Object, required: true },
