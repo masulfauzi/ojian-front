@@ -5,11 +5,14 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import { useNotify } from '@/shared/composables/useNotify'
+import { PARTICIPANT_NOT_REGISTERED } from '@/shared/api/errorCodes'
 import { listStudentOptions } from '@/modules/student'
+import UnregisteredHint from './UnregisteredHint.vue'
 
-// Tambah peserta manual (susulan, pindahan): siswa aktif mana pun di sekolah.
+// Tambah peserta manual (susulan, pindahan): siswa aktif yang sudah terdaftar di event.
 const visible = defineModel('visible', { type: Boolean, default: false })
 const props = defineProps({
+  eventId: { type: String, required: true },
   schoolId: { type: String, default: null },
   submit: { type: Function, required: true },
 })
@@ -19,12 +22,15 @@ const student = ref(null)
 const suggestions = ref([])
 const note = ref('')
 const saving = ref(false)
+const notRegistered = ref(false)
 
 watch(visible, (open) => {
   if (!open) return
   student.value = null
   note.value = ''
+  notRegistered.value = false
 })
+watch(student, () => (notRegistered.value = false))
 
 async function search(event) {
   try {
@@ -40,11 +46,13 @@ const label = (s) => `${s.name} — ${s.nis}${s.class ? ` (${s.class.name})` : '
 async function save() {
   if (!student.value?.id) return
   saving.value = true
+  notRegistered.value = false
   try {
     await props.submit({ studentId: student.value.id, note: note.value.trim() })
     visible.value = false
   } catch (error) {
-    notify.error(error)
+    if (error.code === PARTICIPANT_NOT_REGISTERED) notRegistered.value = true
+    else notify.error(error)
   } finally {
     saving.value = false
   }
@@ -59,6 +67,7 @@ async function save() {
     modal
   >
     <div class="form-stack">
+      <UnregisteredHint v-if="notRegistered" :event-id="eventId" :school-id="schoolId" />
       <div class="form-field">
         <label class="form-field__label" for="add-participant">Siswa</label>
         <AutoComplete

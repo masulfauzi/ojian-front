@@ -8,7 +8,7 @@ import { DEFAULT_TIMEZONE } from '@/shared/constants/timezones'
 
 const FIELD_MAP = {
   exam_id: 'examId',
-  semester_id: 'semesterId',
+  exam_event_id: 'examEventId',
   starts_at: 'startsAt',
   ends_at: 'endsAt',
   duration_minutes: 'durationMinutes',
@@ -48,10 +48,13 @@ export const toSchedule = (data) => ({
   examTitle: data.exam_title ?? '',
   subjectId: data.subject_id ?? null,
   subjectName: data.subject_name ?? null,
+  examEventId: data.exam_event_id,
+  examEventName: data.exam_event_name ?? '',
+  examEventStatus: data.exam_event_status ?? null,
   semesterId: data.semester_id,
   academicYearId: data.academic_year_id ?? null,
   title: data.title,
-  category: data.category ?? 'other',
+  category: data.category ?? 'main',
   remedialOfScheduleId: data.remedial_of_schedule_id ?? null,
   timezone: data.timezone || DEFAULT_TIMEZONE,
   startsAt: data.starts_at,
@@ -104,11 +107,11 @@ const toConflict = (data) => ({
   endsAt: data.ends_at,
 })
 
-/** Body ScheduleRequest. Rotasi token kosong = token tetap. */
+/** Body ScheduleRequest. Semester mengikuti event (tidak dikirim). Rotasi token kosong = token tetap. */
 export function toScheduleBody(values) {
   const body = {
     exam_id: values.examId,
-    semester_id: values.semesterId,
+    exam_event_id: values.examEventId,
     title: values.title,
     category: values.category,
     starts_at: values.startsAt,
@@ -137,6 +140,7 @@ export async function listSchedules({
   page = 1,
   limit = 10,
   examId,
+  eventId,
   semesterId,
   status,
   search,
@@ -144,6 +148,7 @@ export async function listSchedules({
 } = {}) {
   const params = scoped(schoolId, { page, limit })
   if (examId) params.exam_id = examId
+  if (eventId) params.exam_event_id = eventId
   if (semesterId) params.semester_id = semesterId
   if (status) params.status = status
   if (search) params.search = search
@@ -252,5 +257,7 @@ export async function syncParticipants(id, { schoolId } = {}) {
   const res = await http.post(`/exam-schedules/${id}/participants/sync`, null, {
     params: scoped(schoolId),
   })
-  return { added: unwrap(res)?.added ?? 0 }
+  const data = unwrap(res) ?? {}
+  // unregistered: siswa kelas target yang dilewati karena belum menjadi peserta event.
+  return { added: data.added ?? 0, unregistered: data.unregistered ?? 0 }
 }

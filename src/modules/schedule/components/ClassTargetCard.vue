@@ -7,10 +7,10 @@ import MultiSelect from 'primevue/multiselect'
 import Tag from 'primevue/tag'
 import { useNotify } from '@/shared/composables/useNotify'
 import { formatZonedRange } from '@/shared/utils/zonedTime'
-import { listClassOptions } from '@/modules/classroom'
+import { getEvent } from '@/modules/examevent'
 import { setScheduleClasses } from '../api/schedule.api'
 
-// Kelas target jadwal (satu tahun pelajaran dengan semester jadwal). Peserta dibentuk dari
+// Kelas target jadwal (harus termasuk kelas sasaran event). Peserta dibentuk dari
 // kelas ini saat jadwal dipublikasikan; setelah itu kelas baru → "Sinkronkan peserta".
 const props = defineProps({
   schedule: { type: Object, required: true },
@@ -29,16 +29,19 @@ const current = computed(() => props.schedule.classes.map((c) => c.id))
 const dirty = computed(
   () => JSON.stringify([...selected.value].sort()) !== JSON.stringify([...current.value].sort()),
 )
-const classOptions = computed(() =>
-  options.value.map((c) => ({ value: c.id, label: c.name, gradeLevel: c.gradeLevel })),
-)
+const classOptions = computed(() => options.value.map((c) => ({ value: c.id, label: c.name })))
 
 watch(
-  () => [props.schedule.academicYearId, props.schoolId],
-  async ([academicYearId]) => {
-    options.value = await listClassOptions({ schoolId: props.schoolId, academicYearId }).catch(
-      () => [],
-    )
+  () => [props.schedule.examEventId, props.schoolId, props.editable],
+  async ([eventId, schoolId, editable]) => {
+    if (!editable) return
+    // Gagal memuat event: kelas yang sudah dipilih tetap tampil.
+    options.value = await getEvent(eventId, { schoolId })
+      .then((event) => event.classes)
+      .catch((error) => {
+        notify.error(error)
+        return props.schedule.classes
+      })
   },
   { immediate: true },
 )
@@ -80,7 +83,9 @@ async function save() {
             fluid
           />
           <div class="toolbar">
-            <span class="text-muted"> Hanya kelas pada tahun pelajaran semester jadwal. </span>
+            <span class="text-muted">
+              Hanya kelas sasaran event {{ schedule.examEventName }}.
+            </span>
             <Button
               label="Simpan kelas"
               icon="pi pi-check"

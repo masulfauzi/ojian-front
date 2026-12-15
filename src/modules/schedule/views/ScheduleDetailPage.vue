@@ -17,6 +17,7 @@ import { timezoneAbbr } from '@/shared/constants/timezones'
 import { formatZoned } from '@/shared/utils/zonedTime'
 import { useAuthStore, useCan } from '@/modules/auth'
 import { SchoolContextBar, useAcademicCalendar, useSchoolContext } from '@/modules/academic'
+import { EVENT_MENU_CODE, EventStatusTag, STATUS_ACTIVE } from '@/modules/examevent'
 import {
   addParticipant,
   cancelSchedule,
@@ -34,6 +35,7 @@ import ExtendDialog from '../components/ExtendDialog.vue'
 import ParticipantDialog from '../components/ParticipantDialog.vue'
 import RemedialDialog from '../components/RemedialDialog.vue'
 import ScheduleStateTags from '../components/ScheduleStateTags.vue'
+import UnregisteredHint from '../components/UnregisteredHint.vue'
 import {
   PARTICIPANT_STATUSES,
   RESULT_VISIBILITY_OPTIONS,
@@ -50,6 +52,7 @@ const can = useCan('exam_schedules')
 const canMonitor = useCan('exam_monitor')
 const canResults = useCan('exam_results')
 const canStudents = useCan('students')
+const canEvents = useCan(EVENT_MENU_CODE)
 const notify = useNotify()
 const { ask, confirmDelete } = useConfirm()
 
@@ -62,9 +65,13 @@ const schedule = ref(null)
 const participants = ref([])
 const loadingParticipants = ref(false)
 const loadError = ref(null)
+// Siswa kelas target yang dilewati sinkronisasi terakhir karena belum menjadi peserta event.
+const unregistered = ref(0)
 
 const isDraft = computed(() => schedule.value?.status === 'draft')
 const isPublished = computed(() => schedule.value?.status === 'published')
+// Ubah, publikasikan, perpanjang, dan remedial hanya pada event aktif.
+const eventActive = computed(() => schedule.value?.examEventStatus === STATUS_ACTIVE)
 const manage = computed(() => Boolean(schedule.value?.canEdit) && can.value.update)
 const semesterName = computed(() => calendar.semesterOf(schedule.value?.semesterId)?.label ?? '-')
 const eligibleCount = computed(
@@ -85,6 +92,7 @@ async function loadParticipants() {
 
 async function load() {
   loadError.value = null
+  unregistered.value = 0
   try {
     schedule.value = await getSchedule(route.params.id, scope())
     await loadParticipants()
@@ -185,12 +193,12 @@ async function add(values) {
 
 async function sync() {
   try {
-    const { added } = await syncParticipants(schedule.value.id, scope())
-    notify.success(
-      added
-        ? `${added} siswa baru ditambahkan dari kelas target`
-        : 'Peserta sudah sesuai kelas target',
-    )
+    const result = await syncParticipants(schedule.value.id, scope())
+    const { added } = result
+    unregistered.value = result.unregistered
+    if (added) notify.success(`${added} siswa baru ditambahkan dari kelas target`)
+    else if (!result.unregistered) notify.success('Peserta sudah sesuai kelas target')
+    else notify.warn('Tidak ada peserta baru; sebagian siswa belum terdaftar di event')
     if (added) await loadParticipants()
   } catch (error) {
     notify.error(error)
@@ -227,7 +235,7 @@ async function sync() {
             @click="cancel"
           />
           <Button
-            v-if="manage && schedule.status !== 'cancelled'"
+            v-if="manage && eventActive && schedule.status !== 'cancelled'"
             label="Ubah"
             icon="pi pi-pencil"
             severity="secondary"
@@ -237,7 +245,7 @@ async function sync() {
             "
           />
           <Button
-            v-if="isPublished && manage"
+            v-if="isPublished && manage && eventActive"
             label="Perpanjang"
             icon="pi pi-clock"
             severity="secondary"
@@ -261,7 +269,7 @@ async function sync() {
             @click="router.push({ name: 'result', params: { id: schedule.id }, query: linkQuery })"
           />
           <Button
-            v-if="isPublished && can.create && !auth.isPlatformUser"
+            v-if="isPublished && eventActive && can.create && !auth.isPlatformUser"
             label="Remedial"
             icon="pi pi-replay"
             severity="secondary"
@@ -269,7 +277,7 @@ async function sync() {
             @click="remedialVisible = true"
           />
           <Button
-            v-if="isDraft && manage"
+            v-if="isDraft && manage && eventActive"
             label="Publikasikan"
             icon="pi pi-send"
             :disabled="!eligibleCount"
@@ -293,7 +301,11 @@ async function sync() {
 
     <div v-else-if="schedule" class="question-form">
       <div class="question-form__main form-stack">
-        <Message v-if="isDraft" severity="info" :closable="false">
+        <Message v-if="!eventActive" severity="warn" :closable="false" data-testid="event-inactive">
+          Event <strong>{{ schedule.examEventName }}</strong> tidak aktif. Jadwal hanya dapat
+          dilihat dan siswa tidak dapat memulai ujian.
+        </Message>
+        <Message v-if="isDraft && eventActive" severity="info" :closable="false">
           Jadwal masih draf dan belum terlihat siswa. Pilih kelas target, periksa peserta, lalu
           <strong>Publikasikan</strong>.
         </Message>
@@ -337,6 +349,12 @@ async function sync() {
             <Message v-if="isDraft && participants.length" severity="secondary" :closable="false">
               Pratinjau: peserta dari kelas target dibentuk saat jadwal dipublikasikan.
             </Message>
+            <UnregisteredHint
+              v-if="unregistered"
+              :count="unregistered"
+              :event-id="schedule.examEventId"
+              :school-id="school.scopeId.value"
+            />
             <DataTable
               :value="participants"
               :loading="loadingParticipants"
@@ -414,6 +432,25 @@ async function sync() {
           <div class="form-stack">
             <ScheduleStateTags :schedule="schedule" />
             <dl class="detail-list">
+              <dt>Event</dt>
+              <dd>
+                <RouterLink
+                  v-if="canEvents.view"
+                  :to="{
+                    name: 'exam-event-detail',
+                    params: { id: schedule.examEventId },
+                    query: linkQuery,
+                  }"
+                  class="link-strong"
+                  >{{ schedule.examEventName }}</RouterLink
+                >
+                <template v-else>{{ schedule.examEventName }}</template>
+                {{ ' ' }}
+                <EventStatusTag
+                  v-if="schedule.examEventStatus && !eventActive"
+                  :status="schedule.examEventStatus"
+                />
+              </dd>
               <dt>Paket</dt>
               <dd>
                 <RouterLink
@@ -498,10 +535,16 @@ async function sync() {
       />
       <AddParticipantDialog
         v-model:visible="addVisible"
+        :event-id="schedule.examEventId"
         :school-id="school.scopeId.value"
         :submit="add"
       />
-      <ExtendDialog v-model:visible="extendVisible" :schedule="schedule" :submit="extend" />
+      <ExtendDialog
+        v-model:visible="extendVisible"
+        :schedule="schedule"
+        :school-id="school.scopeId.value"
+        :submit="extend"
+      />
       <RemedialDialog
         v-model:visible="remedialVisible"
         :schedule="schedule"

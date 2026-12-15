@@ -1,13 +1,10 @@
 // Pilihan dan label jadwal ujian (nilai sama dengan enum backend).
 
+/** Kategori jadwal di dalam event. Jenis ujian (PTS, PAS, …) mengikuti event. */
 export const CATEGORY_OPTIONS = [
-  { value: 'daily', label: 'Ulangan harian' },
-  { value: 'midterm', label: 'Penilaian tengah semester' },
-  { value: 'final', label: 'Penilaian akhir semester' },
-  { value: 'school_exam', label: 'Ujian sekolah' },
+  { value: 'main', label: 'Utama' },
+  { value: 'makeup', label: 'Susulan' },
   { value: 'remedial', label: 'Remedial' },
-  { value: 'practice', label: 'Latihan' },
-  { value: 'other', label: 'Lainnya' },
 ]
 
 export const SCHEDULE_STATUSES = [

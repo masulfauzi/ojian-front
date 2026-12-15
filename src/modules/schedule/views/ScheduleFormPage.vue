@@ -18,13 +18,19 @@ import { useConfirm } from '@/shared/composables/useConfirm'
 import { useNotify } from '@/shared/composables/useNotify'
 import { useQueryState } from '@/shared/composables/useQueryState'
 import { useServerErrors } from '@/shared/composables/useServerErrors'
-import { timezoneAbbr } from '@/shared/constants/timezones'
-import { fromZonedInput, toZonedISO } from '@/shared/utils/zonedTime'
-import { useAuthStore } from '@/modules/auth'
-import { SchoolContextBar, useAcademicCalendar, useSchoolContext } from '@/modules/academic'
+import { DEFAULT_TIMEZONE, timezoneAbbr } from '@/shared/constants/timezones'
+import { toZonedISO } from '@/shared/utils/zonedTime'
+import { useAuthStore, useCan } from '@/modules/auth'
+import { SchoolContextBar, useSchoolContext } from '@/modules/academic'
+import {
+  EVENT_MENU_CODE,
+  STATUS_ACTIVE,
+  eventCategoryLabel,
+  getEvent,
+  listEventOptions,
+} from '@/modules/examevent'
 import { listExamOptions } from '@/modules/exam'
 import { createSchedule, getSchedule, updateSchedule } from '../api/schedule.api'
-import { useSchoolTimezone } from '../composables/useSchoolTimezone'
 import {
   CATEGORY_OPTIONS,
   RESULT_VISIBILITY_OPTIONS,
@@ -32,34 +38,47 @@ import {
   SCORE_POLICY_OPTIONS,
 } from '../constants'
 import { emptySchedule, scheduleSchema, windowMinutes } from '../schemas/schedule.schema'
+import { eventRangeText, suggestWindow, withinEvent } from '../utils/eventWindow'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const canEvents = useCan(EVENT_MENU_CODE)
 const notify = useNotify()
 const { ask } = useConfirm()
 
 const { query, update } = useQueryState({ school_id: { type: 'string' } })
 const school = useSchoolContext({ query, update })
 const scope = () => ({ schoolId: school.scopeId.value })
-const calendar = useAcademicCalendar(school.scopeId, school.ready)
-const schoolTz = useSchoolTimezone(school.scopeId, school.ready)
 
 const isEdit = computed(() => Boolean(route.params.id))
 const schedule = ref(null)
 const exams = ref([])
+// Jadwal hanya bisa dibuat di event aktif.
+const events = ref([])
 const loadError = ref(null)
 const loaded = ref(false)
 const saved = ref(false)
 
-const timezone = computed(() => schedule.value?.timezone ?? schoolTz.timezone.value)
 const published = computed(() => schedule.value && schedule.value.status !== 'draft')
 // Setelah ada pengerjaan beberapa pengaturan dikunci (jadwal-ujian.md §10.4).
 const locked = computed(() => Boolean(schedule.value?.hasAttempts))
 
-const form = useForm({ validationSchema: toTypedSchema(scheduleSchema) })
-const applyServerErrors = useServerErrors(form, { statusFields: { 409: 'startsAt' } })
+const eventOf = (id) => events.value.find((e) => e.id === id) ?? null
+
+const form = useForm({ validationSchema: toTypedSchema(scheduleSchema(eventOf)) })
+const applyServerErrors = useServerErrors(form, {
+  statusFields: {
+    // Event berubah status sejak halaman dibuka (mis. baru saja ditutup).
+    409: (error) => (error.code === 'EXAM_EVENT_NOT_ACTIVE' ? 'examEventId' : null),
+  },
+})
 const values = computed(() => form.values)
+const event = computed(() => eventOf(values.value.examEventId))
+// Semua event satu sekolah memakai zona waktu yang sama.
+const timezone = computed(
+  () => schedule.value?.timezone ?? events.value[0]?.timezone ?? DEFAULT_TIMEZONE,
+)
 
 const examOptions = computed(() => {
   const list = exams.value.map((e) => ({
@@ -71,8 +90,11 @@ const examOptions = computed(() => {
     list.unshift({ value: schedule.value.examId, label: schedule.value.examTitle })
   return list
 })
-const semesterOptions = computed(() =>
-  calendar.semesters.value.map((s) => ({ value: s.id, label: s.label })),
+const eventOptions = computed(() =>
+  events.value.map((e) => ({ value: e.id, label: `${e.name} (${eventRangeText(e)})` })),
+)
+const eventHint = computed(() =>
+  event.value ? `${eventCategoryLabel(event.value.category)} · ${eventRangeText(event.value)}` : '',
 )
 
 const windowLength = computed(() => windowMinutes(values.value.startsAt, values.value.endsAt))
@@ -80,16 +102,10 @@ const durationWarning = computed(
   () => windowLength.value !== null && values.value.durationMinutes > windowLength.value,
 )
 
-/** Besok 07.00 di zona sekolah. */
-function defaultStart(tz) {
-  const d = new Date()
-  return fromZonedInput(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 7, 0), tz)
-}
-
 function toFormValues(s) {
   return {
     examId: s.examId,
-    semesterId: s.semesterId,
+    examEventId: s.examEventId,
     title: s.title,
     category: s.category,
     startsAt: toZonedISO(s.startsAt, s.timezone),
@@ -113,30 +129,39 @@ async function load() {
   loadError.value = null
   loaded.value = false
   try {
-    const [examList, existing] = await Promise.all([
+    const [examList, eventList, existing] = await Promise.all([
       listExamOptions(scope()).catch(() => []),
+      listEventOptions({ ...scope(), status: STATUS_ACTIVE }),
       isEdit.value ? getSchedule(route.params.id, scope()) : null,
     ])
     exams.value = examList
+    events.value = eventList
     schedule.value = existing
     if (existing) {
       if (!existing.canEdit || existing.status === 'cancelled') {
         loadError.value = { message: 'Jadwal ini tidak dapat diubah.' }
         return
       }
+      if (existing.examEventStatus !== STATUS_ACTIVE) {
+        loadError.value = {
+          message: `Event ${existing.examEventName} tidak aktif, jadi jadwalnya tidak dapat diubah.`,
+        }
+        return
+      }
+      if (!eventOf(existing.examEventId))
+        events.value = [await getEvent(existing.examEventId, scope()), ...eventList]
       form.resetForm({ values: toFormValues(existing) })
     } else {
-      const tz = schoolTz.timezone.value
-      const start = defaultStart(tz)
+      // Dari halaman event (`?event=`), atau satu-satunya event aktif.
+      const chosen = eventOf(route.query.event) ?? (eventList.length === 1 ? eventList[0] : null)
       const exam = examList.find((e) => e.id === route.query.exam)
       form.resetForm({
         values: {
           ...emptySchedule(),
           examId: exam?.id ?? null,
           title: exam?.title ?? '',
-          semesterId: calendar.activeSemester.value?.id ?? null,
-          startsAt: start,
-          endsAt: toZonedISO(Date.parse(start) + 2 * 3600e3, tz),
+          examEventId: chosen?.id ?? null,
+          ...(chosen ? suggestWindow(chosen) : {}),
         },
       })
     }
@@ -147,21 +172,20 @@ async function load() {
 }
 
 watch(
-  // Jadwal yang diubah memakai zonanya sendiri: tidak perlu menunggu (dan tidak dimuat ulang
-  // saat) zona sekolah selesai diambil.
-  () => [route.params.id, school.ready.value, isEdit.value || schoolTz.loaded.value],
-  ([, ready, tzReady]) => ready && tzReady && load(),
+  () => [route.params.id, school.ready.value],
+  ([, ready]) => ready && load(),
   { immediate: true },
 )
 
-// Semester aktif dimuat terpisah: isi bila belum dipilih.
-watch(
-  () => calendar.activeSemester.value,
-  (active) => {
-    if (!isEdit.value && loaded.value && !values.value.semesterId && active)
-      form.setFieldValue('semesterId', active.id)
-  },
-)
+// Ganti event: geser waktu ke dalam rentang event bila belum cocok.
+watch(event, (next) => {
+  if (!loaded.value || !next || locked.value) return
+  const { startsAt, endsAt } = values.value
+  if (startsAt && endsAt && withinEvent(startsAt, endsAt, next)) return
+  const window = suggestWindow(next)
+  form.setFieldValue('startsAt', window.startsAt)
+  form.setFieldValue('endsAt', window.endsAt)
+})
 
 // Judul otomatis dari paket bila belum diisi.
 watch(
@@ -224,7 +248,7 @@ const back = () =>
           :label="isEdit ? 'Simpan' : 'Buat jadwal'"
           icon="pi pi-check"
           :loading="form.isSubmitting.value"
-          :disabled="!loaded || form.isSubmitting.value"
+          :disabled="!loaded || !events.length || form.isSubmitting.value"
         />
       </template>
     </PageHeader>
@@ -246,6 +270,25 @@ const back = () =>
       <ProgressSpinner style="width: 3rem" />
     </div>
 
+    <EmptyState
+      v-else-if="loaded && !events.length"
+      icon="pi pi-calendar"
+      title="Belum ada event ujian yang aktif"
+      :description="
+        canEvents.update
+          ? 'Jadwal dibuat di dalam event. Buat dan ajukan event ujian terlebih dahulu.'
+          : 'Jadwal dibuat di dalam event. Minta admin sekolah mengaktifkan event ujian.'
+      "
+    >
+      <Button
+        v-if="canEvents.view"
+        label="Buka event ujian"
+        icon="pi pi-calendar"
+        outlined
+        @click="router.push({ name: 'exam-events' })"
+      />
+    </EmptyState>
+
     <form v-else-if="loaded" id="schedule-form" class="question-form" novalidate @submit="onSubmit">
       <div class="question-form__main form-stack">
         <Message v-if="locked" severity="warn" :closable="false" icon="pi pi-lock">
@@ -253,13 +296,23 @@ const back = () =>
           diubah lagi. Waktu selesai hanya bisa diperpanjang dan kesempatan hanya bisa dinaikkan.
         </Message>
         <Message v-else-if="published" severity="info" :closable="false">
-          Jadwal sudah dipublikasikan: paket dan semester tidak dapat diganti.
+          Jadwal sudah dipublikasikan: paket dan event tidak dapat diganti.
         </Message>
 
         <Card>
-          <template #title>Paket dan waktu</template>
+          <template #title>Event, paket, dan waktu</template>
           <template #content>
             <div class="form-grid">
+              <FormSelect
+                class="form-grid__full"
+                name="examEventId"
+                label="Event ujian"
+                :options="eventOptions"
+                placeholder="Pilih event yang aktif"
+                :disabled="published"
+                :hint="eventHint"
+                required
+              />
               <FormSelect
                 class="form-grid__full"
                 name="examId"
@@ -278,18 +331,20 @@ const back = () =>
                 required
               />
               <FormSelect
-                name="semesterId"
-                label="Semester"
-                :options="semesterOptions"
-                :disabled="published"
+                class="form-grid__full"
+                name="category"
+                label="Kategori"
+                :options="CATEGORY_OPTIONS"
+                :disabled="Boolean(schedule?.remedialOfScheduleId)"
                 required
               />
-              <FormSelect name="category" label="Kategori" :options="CATEGORY_OPTIONS" required />
               <FormDateTimePicker
                 name="startsAt"
                 label="Dibuka"
                 :timezone="timezone"
-                :disabled="locked"
+                :min-date="event?.startsOn"
+                :max-date="event?.endsOn"
+                :disabled="locked || !event"
                 hint="Siswa bisa mulai mengerjakan sejak waktu ini."
                 required
               />
@@ -297,6 +352,9 @@ const back = () =>
                 name="endsAt"
                 label="Ditutup"
                 :timezone="timezone"
+                :min-date="event?.startsOn"
+                :max-date="event?.endsOn"
+                :disabled="!event"
                 hint="Batas terakhir memulai dan mengumpulkan."
                 required
               />
@@ -320,7 +378,12 @@ const back = () =>
               Durasi ({{ values.durationMinutes }} menit) lebih panjang dari jendela waktu ({{
                 windowLength
               }}
-              menit). Dengan batas keras, siswa yang mulai terlambat mendapat waktu lebih sedikit.
+              menit).
+              {{
+                values.hardDeadline
+                  ? 'Perlebar waktu atau matikan batas keras agar jadwal bisa disimpan.'
+                  : 'Siswa tetap mendapat durasi penuh walau melewati waktu tutup.'
+              }}
             </Message>
           </template>
         </Card>

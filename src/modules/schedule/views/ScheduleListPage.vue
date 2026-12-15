@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -18,6 +18,7 @@ import { useQueryState, useSearchInput } from '@/shared/composables/useQueryStat
 import { formatZonedRange } from '@/shared/utils/zonedTime'
 import { useAuthStore, useCan } from '@/modules/auth'
 import { SchoolContextBar, useAcademicCalendar, useSchoolContext } from '@/modules/academic'
+import { EVENT_MENU_CODE, listEventOptions } from '@/modules/examevent'
 import { listSchedules } from '../api/schedule.api'
 import ScheduleStateTags from '../components/ScheduleStateTags.vue'
 import { SCHEDULE_STATUSES, categoryLabel } from '../constants'
@@ -39,12 +40,14 @@ const props = defineProps({
 const router = useRouter()
 const auth = useAuthStore()
 const can = useCan('exam_schedules')
+const canEvents = useCan(EVENT_MENU_CODE)
 const notify = useNotify()
 
 const { query, update, isActiveRoute } = useQueryState({
   school_id: { type: 'string' },
   page: { type: 'page' },
   search: { type: 'string' },
+  event: { type: 'string' },
   semester: { type: 'string' },
   status: { type: 'string', options: ['draft', 'published', 'cancelled'] },
   mine: { type: 'boolean' },
@@ -61,6 +64,16 @@ const semesterOptions = computed(() =>
   calendar.semesters.value.map((s) => ({ value: s.id, label: s.label })),
 )
 
+const events = ref([])
+watch(
+  () => [school.scopeId.value, school.ready.value],
+  async ([schoolId, ready]) => {
+    events.value =
+      ready && canEvents.value.view ? await listEventOptions({ schoolId }).catch(() => []) : []
+  },
+  { immediate: true },
+)
+
 const list = usePagedList((params) => listSchedules(params))
 
 async function load() {
@@ -70,6 +83,7 @@ async function load() {
       page: query.value.page,
       limit: DEFAULT_PAGE_SIZE,
       search: query.value.search,
+      eventId: query.value.event || undefined,
       semesterId: query.value.semester || undefined,
       status: props.publishedOnly ? 'published' : query.value.status || undefined,
       mine: query.value.mine === true,
@@ -96,7 +110,9 @@ const open = (schedule) =>
         <Button
           label="Buat jadwal"
           icon="pi pi-plus"
-          @click="router.push({ name: 'schedule-new' })"
+          @click="
+            router.push({ name: 'schedule-new', query: query.event ? { event: query.event } : {} })
+          "
         />
       </template>
     </PageHeader>
@@ -116,6 +132,19 @@ const open = (schedule) =>
                 fluid
               />
             </IconField>
+            <Select
+              v-if="canEvents.view"
+              class="toolbar__filter"
+              :model-value="query.event || null"
+              :options="events"
+              option-label="name"
+              option-value="id"
+              placeholder="Semua event"
+              aria-label="Filter event"
+              filter
+              show-clear
+              @update:model-value="(value) => update({ event: value ?? '', page: 1 })"
+            />
             <Select
               class="toolbar__filter"
               :model-value="query.semester || null"
@@ -168,7 +197,7 @@ const open = (schedule) =>
                 :title="
                   publishedOnly ? 'Belum ada jadwal yang dipublikasikan' : 'Belum ada jadwal ujian'
                 "
-                description="Jadwal dibuat dari paket ujian yang sudah dipublikasikan."
+                description="Jadwal dibuat di dalam event aktif dari paket ujian yang sudah dipublikasikan."
               />
             </template>
             <Column header="Jadwal">
@@ -177,6 +206,20 @@ const open = (schedule) =>
                 <div class="text-muted">
                   {{ data.examTitle }} · {{ categoryLabel(data.category) }}
                 </div>
+              </template>
+            </Column>
+            <Column header="Event">
+              <template #body="{ data }">
+                <RouterLink
+                  v-if="canEvents.view"
+                  :to="{
+                    name: 'exam-event-detail',
+                    params: { id: data.examEventId },
+                    query: school.scopeId.value ? { school_id: school.scopeId.value } : {},
+                  }"
+                  >{{ data.examEventName }}</RouterLink
+                >
+                <template v-else>{{ data.examEventName }}</template>
               </template>
             </Column>
             <Column header="Waktu">
