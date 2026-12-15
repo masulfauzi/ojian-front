@@ -76,11 +76,12 @@ async function switchRole(roleId) {
 }
 
 // ---- Impersonasi ----
-// Mulai impersonasi (konsol platform): pindah ke halaman awal admin sekolah.
+// Mulai impersonasi (konsol platform): pindah ke halaman awal admin sekolah setelah menu dan hak
+// aksesnya termuat. Bila gagal dimulai, pengguna tetap di halaman platform.
 watch(
-  () => auth.impersonation?.sessionId,
-  (sessionId, previous) => {
-    if (sessionId && sessionId !== previous && !previous) router.replace(auth.homeRoute())
+  () => auth.impersonationReady,
+  (ready) => {
+    if (ready) router.replace(auth.homeRoute())
   },
 )
 

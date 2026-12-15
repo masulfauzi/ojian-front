@@ -78,7 +78,8 @@ export const useAuthStore = defineStore('auth', () => {
   const impersonationNotice = ref(null)
   // Sesi platform yang disimpan selama impersonasi (hanya di memori).
   let platformSnapshot = null
-  let impersonationReady = false
+  // true setelah sesi impersonasi lengkap (user, menu, hak akses); layout baru berpindah halaman.
+  const impersonationReady = ref(false)
   let expiryTimer = null
   let stoppingImpersonation = null
 
@@ -122,7 +123,7 @@ export const useAuthStore = defineStore('auth', () => {
     clearTimeout(expiryTimer)
     expiryTimer = null
     impersonation.value = null
-    impersonationReady = false
+    impersonationReady.value = false
     platformSnapshot = null
     removeImpersonationRecord()
   }
@@ -276,7 +277,7 @@ export const useAuthStore = defineStore('auth', () => {
       role: data.role ?? null,
       impersonatorUserId: null,
     }
-    impersonationReady = false
+    impersonationReady.value = false
     try {
       applyImpersonatedMe(await authApi.fetchMe())
       await loadAccess()
@@ -291,7 +292,7 @@ export const useAuthStore = defineStore('auth', () => {
       permissions.value = snapshot.permissions
       throw error
     }
-    impersonationReady = true
+    impersonationReady.value = true
     persistImpersonation(data.accessToken)
     scheduleExpiry()
     return impersonation.value
@@ -344,7 +345,7 @@ export const useAuthStore = defineStore('auth', () => {
         }
       }
       impersonation.value = null
-      impersonationReady = false
+      impersonationReady.value = false
       removeImpersonationRecord()
       accessToken.value = null
       platformSnapshot = snapshot
@@ -369,7 +370,7 @@ export const useAuthStore = defineStore('auth', () => {
    * yang menangani kegagalannya.
    */
   function handleTokenRejected() {
-    if (!impersonation.value || !impersonationReady) return Promise.resolve(false)
+    if (!impersonation.value || !impersonationReady.value) return Promise.resolve(false)
     return stopImpersonation({ reason: 'expired' })
   }
 
@@ -389,7 +390,7 @@ export const useAuthStore = defineStore('auth', () => {
     const { accessToken: token, ...info } = record
     accessToken.value = token
     impersonation.value = info
-    impersonationReady = false
+    impersonationReady.value = false
     try {
       applyImpersonatedMe(await authApi.fetchMe())
       await loadAccess()
@@ -400,7 +401,7 @@ export const useAuthStore = defineStore('auth', () => {
       impersonationNotice.value = { reason: 'expired', at: Date.now() }
       return false
     }
-    impersonationReady = true
+    impersonationReady.value = true
     scheduleExpiry()
     return true
   }
@@ -420,6 +421,7 @@ export const useAuthStore = defineStore('auth', () => {
     initialized,
     roleChangedNotice,
     impersonation,
+    impersonationReady,
     impersonationNotice,
     isAuthenticated,
     isImpersonating,
