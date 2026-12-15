@@ -3419,6 +3419,128 @@ button.timetable__list-item {
   }
 }
 
+/* ---------- Konsol platform ---------- */
+
+.stat-card--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat-card--link:hover,
+.stat-card--link:focus-visible {
+  border-color: var(--p-primary-color);
+}
+
+.event-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 6rem;
+  padding: 0.35rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 0.4rem;
+}
+
+.event-day.is-today .event-day__number {
+  font-weight: 800;
+  color: var(--p-primary-color);
+}
+
+.event-day:hover,
+.event-day.is-selected {
+  border-color: var(--p-primary-color);
+}
+
+.event-day.is-selected {
+  outline: 1px solid var(--p-primary-color);
+}
+
+.event-day__event {
+  padding: 0.1rem 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--p-green-800);
+  background: var(--p-green-100);
+  border-radius: 0.25rem;
+}
+
+.event-day__event.is-pending {
+  color: var(--p-amber-800);
+  background: var(--p-amber-100);
+}
+
+.event-day__more,
+.event-day__load {
+  color: var(--app-text-muted);
+}
+
+.event-day__load {
+  margin-top: auto;
+}
+
+@media (width < 640px) {
+  .event-day {
+    min-height: 3.5rem;
+  }
+
+  .event-day__event {
+    height: 0.4rem;
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+.load-grid {
+  border-spacing: 2px;
+  border-collapse: separate;
+  font-size: 0.8rem;
+}
+
+.load-grid th,
+.load-grid td {
+  min-width: 3.2rem;
+  padding: 0.35rem 0.45rem;
+  text-align: right;
+  white-space: nowrap;
+  border-radius: 0.25rem;
+}
+
+.load-grid th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: var(--app-surface);
+}
+
+.load-0 {
+  color: var(--app-text-muted);
+}
+
+.load-1 {
+  background: var(--p-orange-50);
+}
+
+.load-2 {
+  background: var(--p-orange-100);
+}
+
+.load-3 {
+  background: var(--p-orange-200);
+}
+
+.load-4 {
+  font-weight: 700;
+  background: var(--p-orange-300);
+}
+
 /* ---------- Audit log ---------- */
 
 .change-table {
