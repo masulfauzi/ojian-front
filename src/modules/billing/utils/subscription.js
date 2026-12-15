@@ -48,8 +48,9 @@ export function subscriptionBill(plan, students = null) {
 }
 
 /**
- * Langganan aktif produk untuk satu semester, atau null. Status produk saja tidak cukup: selama
- * trial berakhir lebih lambat dari semester, backend tetap melaporkan `trial` walau sudah lunas.
+ * Langganan aktif produk untuk satu semester, atau null. Backend selalu mendahulukan langganan
+ * berbayar/manual yang aktif daripada trial pada status produk; pencocokan di sini memastikan
+ * langganan itu memang untuk semester yang dimaksud (trial tidak terikat semester).
  */
 export const semesterEntitlement = (entitlements, product, semester) =>
   (semester && entitlements.find((e) => e.product === product && e.semesterId === semester.id)) ||
