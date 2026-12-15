@@ -121,12 +121,12 @@ watch(
   { immediate: true },
 )
 
-// Semester aktif dimuat terpisah: isi bila belum dipilih.
+// Semester aktif dimuat terpisah: isi bila belum dipilih (sebagai nilai awal, bukan perubahan).
 watch(
   () => calendar.activeSemester.value,
   (active) => {
     if (!isEdit.value && loaded.value && !values.value.semesterId && active)
-      form.setFieldValue('semesterId', active.id)
+      form.resetField('semesterId', { value: active.id })
   },
 )
 

@@ -25,7 +25,8 @@ const stats = computed(() => {
     { key: 'price', label: 'Harga per peserta', value: formatRupiah(s.pricePerParticipant) },
     {
       key: 'amount',
-      label: isDraft.value ? 'Perkiraan tagihan' : 'Tagihan peserta',
+      // Terdaftar × harga terkunci; tagihan sebenarnya (termasuk tambahan) ada di tab Tagihan.
+      label: 'Perkiraan tagihan',
       value: formatRupiah(s.estimatedAmount),
     },
   ]
