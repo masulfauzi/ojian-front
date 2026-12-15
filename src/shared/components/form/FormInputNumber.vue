@@ -10,8 +10,11 @@ const props = defineProps({
   min: { type: Number, default: undefined },
   max: { type: Number, default: undefined },
   step: { type: Number, default: 1 },
-  /** Jumlah desimal maksimum (bawaan bilangan bulat). */
-  maxFractionDigits: { type: Number, default: 0 },
+  /**
+   * Isian desimal dengan paling banyak sekian angka di belakang koma. Format selalu Indonesia
+   * (koma), bukan mengikuti peramban; titik yang diketik dianggap koma agar 1.5 tidak menjadi 15.
+   */
+  maxFractionDigits: { type: Number, default: undefined },
   hint: { type: String, default: '' },
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
@@ -19,6 +22,15 @@ const props = defineProps({
 
 const id = useId()
 const { value, errorMessage, handleBlur } = useField(() => props.name)
+
+function dotToComma(event) {
+  if (!props.maxFractionDigits || event.key !== '.') return
+  event.preventDefault()
+  event.stopPropagation()
+  event.target.dispatchEvent(
+    new KeyboardEvent('keypress', { key: ',', code: 'Comma', bubbles: true, cancelable: true }),
+  )
+}
 </script>
 
 <template>
@@ -30,11 +42,13 @@ const { value, errorMessage, handleBlur } = useField(() => props.name)
       :max="max"
       :step="step"
       :max-fraction-digits="maxFractionDigits"
+      :locale="maxFractionDigits ? 'id-ID' : undefined"
       :disabled="disabled"
       :invalid="!!errorMessage"
       :use-grouping="false"
       show-buttons
       fluid
+      @keypress.capture="dotToComma"
       @blur="handleBlur"
     />
   </FormField>

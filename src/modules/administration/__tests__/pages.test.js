@@ -11,6 +11,7 @@ import { useProductStore } from '@/modules/billing'
 import AssignmentFormDialog from '../components/AssignmentFormDialog.vue'
 import CopyDialog from '../components/CopyDialog.vue'
 import DutyDialog from '../components/DutyDialog.vue'
+import DutyTypeDialog from '../components/DutyTypeDialog.vue'
 import ImportDialog from '../components/ImportDialog.vue'
 import SkDialog from '../components/SkDialog.vue'
 import routes from '../routes'
@@ -605,6 +606,22 @@ describe('Tugas Tambahan', () => {
     await submit()
     const field = wrapper.findAll('.form-field').find((f) => f.text().includes(message))
     expect(field.find('label').text()).toContain('Nama tugas')
+  })
+
+  it.each([',', '.'])('JP setara 1%s5 dibaca satu setengah, bukan 15', async (separator) => {
+    const save = vi.fn()
+    await render(DutyTypeDialog, {
+      dutyType: { name: 'Wali Kelas', defaultEquivalentHours: null, isActive: true },
+      submit: save,
+    })
+    // Vue mengabaikan event yang tidak lebih baru dari pemasangan listener; jam di test dibekukan.
+    vi.setSystemTime(Date.now() + 1000)
+    const input = wrapper.find('.p-inputnumber input')
+    for (const key of ['1', separator, '5']) await input.trigger('keypress', { key })
+    expect(input.element.value).toBe('1,5')
+    await input.trigger('blur')
+    await submit()
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ defaultEquivalentHours: 1.5 }))
   })
 
   it('produk tidak aktif: tombol nonaktif', async () => {
