@@ -51,6 +51,7 @@ const auth = useAuthStore()
 const can = useCan('exam_schedules')
 const canMonitor = useCan('exam_monitor')
 const canResults = useCan('exam_results')
+const canExams = useCan('exams')
 const canStudents = useCan('students')
 const canEvents = useCan(EVENT_MENU_CODE)
 const notify = useNotify()
@@ -306,8 +307,10 @@ async function sync() {
           dilihat dan siswa tidak dapat memulai ujian.
         </Message>
         <Message v-if="isDraft && eventActive" severity="info" :closable="false">
-          Jadwal masih draf dan belum terlihat siswa. Pilih kelas target, periksa peserta, lalu
-          <strong>Publikasikan</strong>.
+          Jadwal masih draf dan belum terlihat siswa.
+          <template v-if="manage">
+            Pilih kelas target, periksa peserta, lalu <strong>Publikasikan</strong>.
+          </template>
         </Message>
         <Message v-else-if="schedule.status === 'cancelled'" severity="error" :closable="false">
           Jadwal dibatalkan. Siswa tidak dapat memulai ujian ini.
@@ -369,7 +372,9 @@ async function sync() {
                 <EmptyState
                   icon="pi pi-users"
                   title="Belum ada peserta"
-                  description="Pilih kelas target atau tambahkan siswa secara manual."
+                  :description="
+                    manage ? 'Pilih kelas target atau tambahkan siswa secara manual.' : ''
+                  "
                 />
               </template>
               <Column header="Siswa">
@@ -454,10 +459,12 @@ async function sync() {
               <dt>Paket</dt>
               <dd>
                 <RouterLink
+                  v-if="canExams.view"
                   :to="{ name: 'exam-detail', params: { id: schedule.examId }, query: linkQuery }"
                   class="link-strong"
                   >{{ schedule.examTitle }}</RouterLink
                 >
+                <template v-else>{{ schedule.examTitle }}</template>
               </dd>
               <dt>Mapel</dt>
               <dd>{{ schedule.subjectName ?? '-' }}</dd>

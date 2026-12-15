@@ -168,7 +168,7 @@ const open = (schedule) =>
               show-clear
               @update:model-value="(value) => update({ status: value ?? '', page: 1 })"
             />
-            <label class="form-switch">
+            <label v-if="can.create || query.mine" class="form-switch">
               <Checkbox
                 :model-value="query.mine === true"
                 binary

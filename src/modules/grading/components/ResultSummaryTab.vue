@@ -19,6 +19,8 @@ import { RESULT_COLUMNS, resultRows } from '../utils/rubric'
 const props = defineProps({
   schedule: { type: Object, required: true },
   results: { type: Object, required: true },
+  /** Tab Penilaian tersedia. */
+  canGrade: { type: Boolean, default: false },
 })
 
 const search = ref('')
@@ -68,7 +70,7 @@ const percent = (value) =>
     </div>
     <Message v-if="summary.pendingGrading" severity="warn" :closable="false">
       {{ summary.pendingGrading }} pengerjaan masih menunggu penilaian manual; nilainya belum final.
-      Buka tab <strong>Penilaian</strong>.
+      <template v-if="canGrade">Buka tab <strong>Penilaian</strong>.</template>
     </Message>
 
     <div class="toolbar">

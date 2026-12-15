@@ -78,9 +78,11 @@ const open = (schedule) =>
           icon="pi pi-calendar"
           title="Belum ada jadwal"
           :description="
-            event.status === STATUS_ACTIVE
+            canCreate
               ? 'Buat jadwal dari paket ujian yang sudah dipublikasikan.'
-              : 'Jadwal dapat dibuat setelah event aktif.'
+              : event.status === STATUS_ACTIVE
+                ? ''
+                : 'Jadwal dapat dibuat setelah event aktif.'
           "
         />
       </template>

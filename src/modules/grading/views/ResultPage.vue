@@ -41,8 +41,15 @@ const { query, update } = useQueryState({
 const school = useSchoolContext({ query, update })
 const scope = () => ({ schoolId: school.scopeId.value })
 const linkQuery = computed(() => (school.scopeId.value ? { school_id: school.scopeId.value } : {}))
+// Antrean penilaian memuat soal dan kunci: hanya untuk penilai. Tab dari tautan lama yang tidak
+// boleh dibuka kembali ke rekap.
+const tabs = computed(() => ({
+  recap: true,
+  grading: can.value.update,
+  analysis: canExams.value.view,
+}))
 const tab = computed({
-  get: () => query.value.tab || 'recap',
+  get: () => (tabs.value[query.value.tab] ? query.value.tab : 'recap'),
   set: (value) => update({ tab: value === 'recap' ? '' : value }),
 })
 
@@ -180,7 +187,10 @@ const onRemedialCreated = (created) =>
             severity="info"
             :closable="false"
           >
-            Nilai belum terlihat siswa sampai Anda menekan <strong>Publikasikan hasil</strong>.
+            <template v-if="canPublish">
+              Nilai belum terlihat siswa sampai Anda menekan <strong>Publikasikan hasil</strong>.
+            </template>
+            <template v-else>Nilai belum dipublikasikan ke siswa.</template>
           </Message>
         </template>
       </Card>
@@ -188,27 +198,27 @@ const onRemedialCreated = (created) =>
       <Tabs v-model:value="tab">
         <TabList>
           <Tab value="recap"><i class="pi pi-table" aria-hidden="true" /> Rekap nilai</Tab>
-          <Tab value="grading">
+          <Tab v-if="tabs.grading" value="grading">
             <i class="pi pi-pencil" aria-hidden="true" /> Penilaian
             <Badge v-if="pending" :value="pending" severity="warn" />
           </Tab>
-          <Tab v-if="canExams.view" value="analysis">
+          <Tab v-if="tabs.analysis" value="analysis">
             <i class="pi pi-chart-bar" aria-hidden="true" /> Analisis butir
           </Tab>
         </TabList>
         <TabPanels>
           <TabPanel value="recap">
-            <ResultSummaryTab :schedule="schedule" :results="results" />
+            <ResultSummaryTab :schedule="schedule" :results="results" :can-grade="can.update" />
           </TabPanel>
-          <TabPanel value="grading">
+          <TabPanel v-if="tabs.grading" value="grading">
             <GradingTab
               :schedule-id="schedule.id"
               :school-id="school.scopeId.value"
-              :can-grade="can.update"
+              can-grade
               @graded="refresh"
             />
           </TabPanel>
-          <TabPanel v-if="canExams.view" value="analysis">
+          <TabPanel v-if="tabs.analysis" value="analysis">
             <AnalysisTab
               :exam-id="schedule.examId"
               :school-id="school.scopeId.value"

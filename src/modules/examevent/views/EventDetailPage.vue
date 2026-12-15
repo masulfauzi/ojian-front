@@ -235,8 +235,12 @@ function onRequested() {
 
     <template v-else-if="event">
       <Message v-if="isDraft" severity="info" :closable="false">
-        Event masih draf. Periksa tanggal dan kelas sasaran, lalu <strong>Ajukan</strong> agar
-        jadwal ujian bisa dibuat.
+        Event masih draf.
+        <template v-if="can.update">
+          Periksa tanggal dan kelas sasaran, lalu <strong>Ajukan</strong> agar jadwal ujian bisa
+          dibuat.
+        </template>
+        <template v-else>Jadwal ujian bisa dibuat setelah event diajukan dan aktif.</template>
       </Message>
       <Message v-else-if="status === STATUS_AWAITING_PAYMENT" severity="warn" :closable="false">
         Menunggu pembayaran. Event dibatalkan otomatis bila belum dibayar sampai
