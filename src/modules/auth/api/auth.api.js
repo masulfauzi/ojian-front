@@ -53,7 +53,10 @@ export const toSession = (data) => ({
   roleChanged: Boolean(data.role_changed),
 })
 
-/** SidebarMenu: { id, parent_id, code, name, type, path, icon, sort_order, children } */
+/**
+ * SidebarMenu: { id, parent_id, code, name, type, path, icon, sort_order, product, locked, children }
+ * `product`: core | admin | learning | exam. `locked`: produk sekolah belum aktif (halaman read-only).
+ */
 export const toMenu = (data) => ({
   id: data.id,
   parentId: data.parent_id ?? null,
@@ -63,6 +66,8 @@ export const toMenu = (data) => ({
   path: data.path ?? null,
   icon: data.icon ?? null,
   sortOrder: data.sort_order ?? 0,
+  product: data.product || 'core',
+  locked: Boolean(data.locked),
   children: (data.children ?? []).map(toMenu),
 })
 

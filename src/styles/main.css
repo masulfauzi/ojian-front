@@ -116,6 +116,20 @@ a {
   background: var(--p-primary-50);
 }
 
+.sidebar-nav__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sidebar-nav__link.is-locked {
+  color: var(--app-text-muted);
+}
+
+.sidebar-nav__lock {
+  font-size: 0.8rem;
+  color: var(--p-surface-500);
+}
+
 .dashboard-drawer .sidebar-nav {
   padding: 0;
 }

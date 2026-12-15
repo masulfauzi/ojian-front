@@ -15,13 +15,23 @@ const localItems = Object.values(
 
 /**
  * Bentuk item sidebar:
- *   { key, label, icon, to }                 halaman
- *   { key, label, icon, children: [...] }    grup
+ *   { key, label, icon, to, product, locked }   halaman
+ *   { key, label, icon, children: [...] }        grup
+ *
+ * `locked`: produk menu belum aktif untuk sekolah; halaman tetap bisa dibuka (read-only) tetapi
+ * sidebar menampilkan gembok.
  */
-function toNavItem(menu) {
+export function toNavItem(menu) {
   return menu.type === 'group'
     ? { key: menu.id, label: menu.name, icon: menu.icon, children: menu.children.map(toNavItem) }
-    : { key: menu.id, label: menu.name, icon: menu.icon, to: menu.path }
+    : {
+        key: menu.id,
+        label: menu.name,
+        icon: menu.icon,
+        to: menu.path,
+        product: menu.product ?? 'core',
+        locked: Boolean(menu.locked),
+      }
 }
 
 /**
