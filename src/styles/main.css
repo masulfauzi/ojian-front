@@ -3418,3 +3418,32 @@ button.timetable__list-item {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Audit log ---------- */
+
+.change-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.change-table th,
+.change-table td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.change-table thead th {
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+}
+
+.change-table__before {
+  color: var(--p-red-700);
+}
+
+.change-table__after {
+  color: var(--p-green-700);
+}
