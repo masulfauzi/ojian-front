@@ -32,3 +32,30 @@ export const BILLING_PATH = '/billing'
 export const BILLING_MENU_CODE = 'billing'
 
 export const productLabel = (product) => PRODUCT_LABELS[product] ?? product
+
+/** Label dan warna status produk pada kartu langganan. */
+export const STATE_INFO = {
+  [STATE_ACTIVE]: { label: 'Aktif', severity: 'success' },
+  [STATE_TRIAL]: { label: 'Uji coba', severity: 'info' },
+  [STATE_GRACE]: { label: 'Masa tenggang', severity: 'warn' },
+  [STATE_EXPIRED]: { label: 'Berakhir', severity: 'danger' },
+  [STATE_NONE]: { label: 'Belum berlangganan', severity: 'secondary' },
+  [STATE_PER_EVENT]: { label: 'Per event', severity: 'info' },
+}
+
+export const INVOICE_UNPAID = 'unpaid'
+
+export const INVOICE_STATUSES = [
+  { value: INVOICE_UNPAID, label: 'Belum dibayar', severity: 'warn' },
+  { value: 'paid', label: 'Lunas', severity: 'success' },
+  { value: 'void', label: 'Dibatalkan', severity: 'secondary' },
+]
+
+export const INVOICE_KINDS = [
+  { value: 'subscription', label: 'Langganan semester' },
+  { value: 'exam_event', label: 'Event ujian' },
+  { value: 'exam_event_addon', label: 'Peserta tambahan ujian' },
+]
+
+export const invoiceKindLabel = (kind) =>
+  INVOICE_KINDS.find((item) => item.value === kind)?.label ?? kind

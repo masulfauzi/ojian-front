@@ -1,6 +1,8 @@
 // Pemetaan kontrak endpoint /billing. Sumber: Swagger exam-api — ProductStatusResponse,
-// EntitlementResponse, PlanResponse, InvoiceResponse.
+// EntitlementResponse, PlanResponse, InvoiceResponse, SubscriptionResponse, PaymentInstructionsResponse.
 import { http, unwrap, unwrapList } from '@/shared/api/http'
+import { readBlobError } from '@/shared/api/errors'
+import { filenameFromDisposition } from '@/shared/utils/download'
 
 /** EntitlementResponse (ringkas, untuk status produk). */
 export const toEntitlement = (data) =>
@@ -69,9 +71,18 @@ export async function fetchExamTrial({ schoolId } = {}) {
   return exam?.examTrialAvailable ? { maxParticipants: exam.examTrialMaxParticipants } : null
 }
 
-/** InvoiceResponse (ringkas). `refId`: event ujian atau entitlement. */
+/** Item invoice: { description, quantity, unit_price, amount, student_id? }. */
+const toInvoiceItem = (data) => ({
+  description: data.description,
+  quantity: data.quantity ?? 0,
+  unitPrice: Number(data.unit_price ?? 0),
+  amount: Number(data.amount ?? 0),
+})
+
+/** InvoiceResponse. `refId`: event ujian (exam_event, exam_event_addon) atau entitlement. */
 export const toInvoice = (data) => ({
   id: data.id,
+  schoolName: data.school_name ?? null,
   number: data.number,
   // subscription | exam_event | exam_event_addon
   kind: data.kind,
@@ -84,32 +95,92 @@ export const toInvoice = (data) => ({
   issuedAt: data.issued_at,
   dueAt: data.due_at ?? null,
   paidAt: data.paid_at ?? null,
+  provider: data.provider ?? null,
+  providerRef: data.provider_ref ?? null,
+  voidedAt: data.voided_at ?? null,
   voidReason: data.void_reason ?? null,
+  items: (data.items ?? []).map(toInvoiceItem),
 })
 
-const EVENT_INVOICE_KINDS = ['exam_event', 'exam_event_addon']
-const INVOICE_PAGE = 100
+/** Invoice sekolah, terbaru dulu. `examEventId`: invoice awal dan peserta tambahan event itu. */
+export async function listInvoices({
+  schoolId,
+  page = 1,
+  limit = 10,
+  status,
+  kind,
+  examEventId,
+} = {}) {
+  const params = { page, limit }
+  if (schoolId) params.school_id = schoolId
+  if (status) params.status = status
+  if (kind) params.kind = kind
+  if (examEventId) params.exam_event_id = examEventId
+  const { items, meta } = unwrapList(await http.get('/billing/invoices', { params }))
+  return { items: items.map(toInvoice), meta }
+}
+
+/** Semua invoice milik satu event ujian (awal dan peserta tambahan), terbaru dulu. */
+export async function listEventInvoices(eventId, { schoolId } = {}) {
+  const all = []
+  for (let page = 1; ; page += 1) {
+    const { items, meta } = await listInvoices({
+      schoolId,
+      examEventId: eventId,
+      page,
+      limit: 100,
+    })
+    all.push(...items)
+    if (!items.length || page >= meta.totalPages) return all
+  }
+}
+
+export async function getInvoice(id) {
+  return toInvoice(unwrap(await http.get(`/billing/invoices/${id}`)))
+}
 
 /**
- * Invoice milik satu event ujian (awal dan peserta tambahan), terbaru dulu. Backend tidak punya
- * filter `ref_id`, jadi semua invoice event sekolah dibaca lalu disaring di sini.
+ * PDF invoice sebagai `{ blob, filename }`. Backend tidak membuka header Content-Disposition
+ * lewat CORS, jadi nama cadangan memakai nomor invoice dengan pola yang sama.
  */
-export async function listEventInvoices(eventId, { schoolId } = {}) {
-  const perKind = await Promise.all(
-    EVENT_INVOICE_KINDS.map(async (kind) => {
-      const all = []
-      for (let page = 1; ; page += 1) {
-        const params = { page, limit: INVOICE_PAGE, kind }
-        if (schoolId) params.school_id = schoolId
-        const { items, meta } = unwrapList(await http.get('/billing/invoices', { params }))
-        all.push(...items)
-        if (!items.length || page >= meta.totalPages) return all
-      }
-    }),
+export async function downloadInvoicePdf({ id, number }) {
+  try {
+    const res = await http.get(`/billing/invoices/${id}/pdf`, {
+      responseType: 'blob',
+      timeout: 60_000,
+    })
+    return {
+      blob: res.data,
+      filename: filenameFromDisposition(
+        res.headers?.['content-disposition'],
+        `${number.replaceAll('/', '-')}.pdf`,
+      ),
+    }
+  } catch (error) {
+    throw await readBlobError(error)
+  }
+}
+
+/**
+ * Ajukan langganan semester produk admin/learning (hanya pengguna sekolah). Langganan menunggu
+ * pembayaran; produk aktif setelah invoice ditandai lunas.
+ */
+export async function requestSubscription({ product, semesterId }) {
+  const data = unwrap(
+    await http.post('/billing/subscriptions', { product, semester_id: semesterId }),
   )
-  return perKind
-    .flat()
-    .filter((item) => item.ref_id === eventId)
-    .map(toInvoice)
-    .sort((a, b) => Date.parse(b.issuedAt) - Date.parse(a.issuedAt))
+  return { entitlement: toEntitlement(data.entitlement), invoice: toInvoice(data.invoice) }
+}
+
+/** PaymentInstructionsResponse: rekening transfer manual dan kontak konfirmasi. */
+export async function getPaymentInstructions() {
+  const data = unwrap(await http.get('/billing/payment-instructions'))
+  return {
+    bankName: data.bank_name,
+    accountNumber: data.account_number,
+    accountHolder: data.account_holder,
+    confirmationContact: data.confirmation_contact,
+    confirmationEmail: data.confirmation_email ?? null,
+    notes: data.notes ?? null,
+  }
 }
