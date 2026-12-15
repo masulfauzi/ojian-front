@@ -15,6 +15,12 @@ export function ownDate(iso, shiftMs = 0) {
 /** Hari terakhir berlaku: batas akhir backend eksklusif (00.00 hari setelah semester berakhir). */
 export const lastValidDate = (until) => ownDate(until, -1)
 
+/**
+ * Batas akhir masa berlaku produk (eksklusif) dalam zona sekolah. `current.validUntil` selalu
+ * memakai zona waktu sekolah, `validUntil` tidak selalu.
+ */
+export const productUntil = (status) => status.current?.validUntil ?? status.validUntil
+
 /** Kuantitas langganan bertarif tetap/per siswa aktif (sejalan dengan Limits.QuantityFor backend). */
 export const isPerStudent = (plan) => plan?.limits?.quantity === 'active_students'
 

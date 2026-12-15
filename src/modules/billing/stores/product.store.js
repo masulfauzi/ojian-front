@@ -11,6 +11,7 @@ import {
   STATE_GRACE,
   STATE_TRIAL,
 } from '../constants'
+import { productUntil } from '../utils/subscription'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -146,7 +147,7 @@ export const useProductStore = defineStore('product', () => {
           product: s.product,
           kind: 'trial',
           daysLeft: daysUntil(s.validUntil, now),
-          until: s.validUntil,
+          until: productUntil(s),
           hasPending,
         })
       } else if (s.state === STATE_GRACE && s.graceUntil) {
@@ -164,7 +165,7 @@ export const useProductStore = defineStore('product', () => {
             product: s.product,
             kind: 'expiring',
             daysLeft,
-            until: s.validUntil,
+            until: productUntil(s),
             hasPending,
           })
         }

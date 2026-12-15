@@ -6,6 +6,7 @@ import Message from 'primevue/message'
 import { formatDate } from '@/shared/utils/format'
 import { useProductStore } from '../stores/product.store'
 import { BILLING_PATH, productLabel } from '../constants'
+import { lastValidDate } from '../utils/subscription'
 
 /**
  * Banner trial (sisa hari), langganan hampir habis (≤ 14 hari), dan masa tenggang. Dapat ditutup
@@ -34,17 +35,15 @@ const signature = computed(() =>
   store.notices.map((n) => `${n.product}:${n.kind}:${n.until}:${n.hasPending}`).join('|'),
 )
 
-const when = (days) => (days <= 0 ? 'hari ini' : days === 1 ? 'besok' : `dalam ${days} hari`)
-
 function describe(notice) {
   const name = productLabel(notice.product)
-  const date = formatDate(notice.until)
+  // Tanggal dan sisa hari sama dengan kartu langganan: hari terakhir berlaku di zona sekolah.
+  const until = `${formatDate(lastValidDate(notice.until))} (sisa ${notice.daysLeft} hari)`
   let text
-  if (notice.kind === 'trial')
-    text = `Masa uji coba ${name} berakhir ${when(notice.daysLeft)} (${date}).`
+  if (notice.kind === 'trial') text = `Masa uji coba ${name} berlaku sampai ${until}.`
   else if (notice.kind === 'grace')
-    text = `Masa tenggang ${name} berakhir ${when(notice.daysLeft)} (${date}). Perpanjang langganan agar tidak menjadi read-only.`
-  else text = `Langganan ${name} berakhir ${when(notice.daysLeft)} (${date}).`
+    text = `Masa tenggang ${name} berlaku sampai ${until}. Perpanjang langganan agar tidak menjadi read-only.`
+  else text = `Langganan ${name} berlaku sampai ${until}.`
   if (notice.hasPending) text += ' Pengajuan langganan menunggu pembayaran.'
   return text
 }

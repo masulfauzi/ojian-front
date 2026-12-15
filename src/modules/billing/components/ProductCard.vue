@@ -19,7 +19,7 @@ import {
   STATE_TRIAL,
   productLabel,
 } from '../constants'
-import { isPerStudent, lastValidDate } from '../utils/subscription'
+import { isPerStudent, lastValidDate, productUntil } from '../utils/subscription'
 
 /** Kartu status satu produk. Produk semester bisa diajukan langganannya; ujian ditagih per event. */
 const props = defineProps({
@@ -61,8 +61,7 @@ const remaining = (until) => {
 
 const validity = computed(() => {
   const s = props.status
-  // `current.validUntil` memakai zona waktu sekolah, `validUntil` tidak selalu.
-  const until = s.current?.validUntil ?? s.validUntil
+  const until = productUntil(s)
   switch (s.state) {
     case STATE_ACTIVE: {
       if (!until) return 'Langganan aktif.'

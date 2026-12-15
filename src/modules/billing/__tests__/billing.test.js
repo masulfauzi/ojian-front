@@ -316,7 +316,9 @@ describe('banner produk & langganan', () => {
   it('SubscriptionBanner menampilkan sisa trial dan bisa ditutup per sesi', async () => {
     await useProductStore().load()
     const wrapper = mount(SubscriptionBanner, { global: { stubs } })
-    expect(wrapper.text()).toContain('Masa uji coba Pembelajaran berakhir dalam 10 hari')
+    expect(wrapper.text()).toContain(
+      'Masa uji coba Pembelajaran berlaku sampai 24 Desember 2026 (sisa 10 hari)',
+    )
 
     await wrapper.find('[data-testid="subscription-banner-close"]').trigger('click')
     expect(wrapper.find('[data-testid="subscription-banner"]').exists()).toBe(false)
@@ -324,5 +326,30 @@ describe('banner produk & langganan', () => {
     // Tetap tertutup saat komponen dibuat ulang (sesi yang sama).
     const again = mount(SubscriptionBanner, { global: { stubs } })
     expect(again.find('[data-testid="subscription-banner"]').exists()).toBe(false)
+  })
+
+  it('SubscriptionBanner: hari terakhir berlaku di zona sekolah, sama dengan kartu tagihan', async () => {
+    // Batas eksklusif 20 Desember 00.00 WIT = 19 Desember 15.00 UTC; hari terakhir 19 Desember.
+    billingApi.fetchProducts.mockResolvedValue(
+      [
+        {
+          product: 'admin',
+          active: true,
+          state: 'active',
+          valid_until: '2026-12-19T15:00:00Z',
+          current: { id: 'e1', product: 'admin', valid_until: '2026-12-20T00:00:00+09:00' },
+        },
+        {
+          product: 'learning',
+          active: true,
+          state: 'grace',
+          grace_until: '2026-12-18T00:00:00+09:00',
+        },
+      ].map(toProductStatus),
+    )
+    await useProductStore().load()
+    const text = mount(SubscriptionBanner, { global: { stubs } }).text()
+    expect(text).toContain('Langganan Administrasi berlaku sampai 19 Desember 2026 (sisa 5 hari)')
+    expect(text).toContain('Masa tenggang Pembelajaran berlaku sampai 17 Desember 2026')
   })
 })
