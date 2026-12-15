@@ -70,7 +70,7 @@ const unregistered = ref(0)
 
 const isDraft = computed(() => schedule.value?.status === 'draft')
 const isPublished = computed(() => schedule.value?.status === 'published')
-// Ubah, publikasikan, perpanjang, dan remedial hanya pada event aktif.
+// Jadwal pada event yang tidak aktif (mis. sudah selesai) hanya dapat dilihat.
 const eventActive = computed(() => schedule.value?.examEventStatus === STATUS_ACTIVE)
 const manage = computed(() => Boolean(schedule.value?.canEdit) && can.value.update)
 const semesterName = computed(() => calendar.semesterOf(schedule.value?.semesterId)?.label ?? '-')
@@ -316,7 +316,7 @@ async function sync() {
         <ClassTargetCard
           :schedule="schedule"
           :school-id="school.scopeId.value"
-          :editable="manage && schedule.status !== 'cancelled'"
+          :editable="manage && eventActive && schedule.status !== 'cancelled'"
           @saved="onClassesSaved"
         />
 
@@ -325,7 +325,7 @@ async function sync() {
             <div class="toolbar">
               <span>Peserta</span>
               <span class="text-muted">{{ eligibleCount }} peserta</span>
-              <template v-if="manage && schedule.status !== 'cancelled'">
+              <template v-if="manage && eventActive && schedule.status !== 'cancelled'">
                 <Button
                   v-if="isPublished"
                   label="Sinkronkan dari kelas"
@@ -407,7 +407,7 @@ async function sync() {
               <Column header="Pengerjaan">
                 <template #body="{ data }">{{ data.attempts }}</template>
               </Column>
-              <Column v-if="manage && !isDraft">
+              <Column v-if="manage && eventActive && !isDraft">
                 <template #body="{ data }">
                   <Button
                     v-tooltip.top="'Ubah peserta'"
