@@ -28,6 +28,7 @@ import CellDialog from '../components/CellDialog.vue'
 import CopyDialog from '../components/CopyDialog.vue'
 import ImportDialog from '../components/ImportDialog.vue'
 import SkDialog from '../components/SkDialog.vue'
+import RealizationReport from '../components/RealizationReport.vue'
 import ValidationPanel from '../components/ValidationPanel.vue'
 import { useAdminAccess } from '../composables/useAdminAccess'
 import {
@@ -50,8 +51,13 @@ const { confirmDelete } = useConfirm()
 const { query, update } = useQueryState({
   school_id: { type: 'string' },
   semester: { type: 'string' },
-  view: { type: 'string', options: ['matrix', 'list', 'validation'], default: 'matrix' },
+  view: {
+    type: 'string',
+    options: ['matrix', 'list', 'validation', 'realization'],
+    default: 'matrix',
+  },
   grade: { type: 'string' },
+  until: { type: 'string' },
   teacher_id: { type: 'string' },
   class_id: { type: 'string' },
   subject_id: { type: 'string' },
@@ -135,6 +141,7 @@ const views = computed(() => [
   { value: 'matrix', label: 'Matriks' },
   { value: 'list', label: 'Daftar' },
   { value: 'validation', label: problems.value ? `Validasi (${problems.value})` : 'Validasi' },
+  { value: 'realization', label: 'Realisasi' },
 ])
 const gradeOptions = computed(() =>
   [
@@ -313,7 +320,7 @@ const loadSettings = async () =>
                 @update:model-value="(value) => update({ view: value })"
               />
               <Select
-                v-if="view !== 'validation'"
+                v-if="view === 'matrix' || view === 'list'"
                 class="toolbar__filter"
                 :model-value="grade"
                 :options="gradeOptions"
@@ -364,8 +371,16 @@ const loadSettings = async () =>
               </template>
             </div>
 
+            <RealizationReport
+              v-if="view === 'realization'"
+              :ready="semester.ready.value"
+              :scope="scope()"
+              :semester="semester.current.value"
+              :until="query.until"
+              @update:until="(value) => update({ until: value })"
+            />
             <EmptyState
-              v-if="loadError"
+              v-else-if="loadError"
               icon="pi pi-exclamation-circle"
               title="Pembagian tugas tidak dapat dimuat"
               :description="loadError.message"

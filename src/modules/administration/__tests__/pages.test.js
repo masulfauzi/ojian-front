@@ -371,6 +371,93 @@ describe('Pembagian Tugas Mengajar', () => {
   })
 })
 
+describe('Realisasi JP', () => {
+  const REPORT = {
+    until: '2026-07-20',
+    effective_weeks: 1.2,
+    summary: { planned_hours: 2.4, realized_hours: 2, percent: 83.3 },
+    items: [
+      {
+        assignment_id: 'as1',
+        teacher: SARI,
+        class: X1,
+        subject: MTK,
+        role: 'main',
+        hours_per_week: 2,
+        planned_hours: 2.4,
+        realized_hours: 2,
+        meetings: 1,
+        percent: 83.3,
+        scheduled_hours_per_week: 0,
+        schedule_status: 'unscheduled',
+      },
+    ],
+    schedule_mismatches: [
+      {
+        teacher: SARI,
+        class: X1,
+        subject: MTK,
+        assigned_hours_per_week: 2,
+        scheduled_hours_per_week: 0,
+        status: 'unscheduled',
+      },
+      {
+        teacher: { id: 't2', name: 'Pak Budi' },
+        class: X2,
+        subject: IND,
+        assigned_hours_per_week: 0,
+        scheduled_hours_per_week: 3,
+        status: 'unassigned',
+      },
+    ],
+    unassigned_journals: [
+      { teacher: SARI, class: X2, subject: IND, realized_hours: 4, meetings: 2 },
+    ],
+  }
+  const calls = () => get.mock.calls.filter(([url]) => url.endsWith('/realization'))
+
+  it('rencana dan terlaksana per tugas, jadwal tidak cocok, jurnal tanpa tugas', async () => {
+    // Laporan hanya membaca: tetap terbuka saat produk tidak aktif.
+    login({ active: false })
+    api['/teaching-assignments/realization'] = { data: REPORT }
+    await open('/teaching-assignments?view=realization')
+    expect(calls()).toEqual([
+      ['/teaching-assignments/realization', { params: { semester_id: 'sem1' } }],
+    ])
+    expect(byId('realization-percent').text()).toBe('83,3%')
+    expect(byId('realization-basis').text()).toContain('1,2 minggu')
+    const row = byId('realization-items').find('tbody tr').text()
+    expect(row).toContain('2,4 JP')
+    expect(row).toContain('1 pertemuan')
+    expect(byId('realization-mismatches').text()).toContain('Belum dijadwalkan')
+    expect(byId('realization-mismatches').text()).toContain('Tanpa tugas')
+    expect(byId('realization-unassigned').text()).toContain('4 JP (2 pertemuan)')
+
+    await wrapper.find('[aria-label="Cari realisasi"]').setValue('budi')
+    expect(byId('realization-mismatches').findAll('tbody tr')).toHaveLength(1)
+    expect(byId('realization-unassigned').exists()).toBe(false)
+  })
+
+  it('tanggal dikirim bila di dalam semester, diabaikan bila di luar', async () => {
+    api['/teaching-assignments/realization'] = { data: REPORT }
+    await open('/teaching-assignments?view=realization&until=2026-07-18')
+    expect(calls().at(-1)[1].params).toEqual({ semester_id: 'sem1', until: '2026-07-18' })
+    await router.push('/teaching-assignments?view=realization&until=2025-01-01')
+    await flushPromises()
+    expect(calls().at(-1)[1].params).toEqual({ semester_id: 'sem1' })
+  })
+
+  it('gagal dimuat: pesan backend dan coba lagi', async () => {
+    api['/teaching-assignments/realization'] = new ApiError({ status: 500, message: 'Gangguan' })
+    await open('/teaching-assignments?view=realization')
+    expect(wrapper.text()).toContain('Gangguan')
+    api['/teaching-assignments/realization'] = { data: REPORT }
+    await button('Coba lagi').trigger('click')
+    await flushPromises()
+    expect(byId('realization-percent').text()).toBe('83,3%')
+  })
+})
+
 describe('AssignmentFormDialog', () => {
   const initial = {
     teacherId: 't1',

@@ -53,6 +53,15 @@ export const LOAD_STATUSES = [
   { value: 'above', label: 'Di atas ambang', icon: 'pi pi-arrow-up', severity: 'danger' },
 ]
 
+// Jadwal mengajar terhadap tugas mengajar (teachingassignment.Schedule*).
+export const SCHEDULE_STATUSES = [
+  { value: 'match', label: 'Sesuai', icon: 'pi pi-check', severity: 'success' },
+  { value: 'unscheduled', label: 'Belum dijadwalkan', icon: 'pi pi-calendar', severity: 'danger' },
+  { value: 'under', label: 'Jadwal kurang', icon: 'pi pi-arrow-down', severity: 'warn' },
+  { value: 'over', label: 'Jadwal lebih', icon: 'pi pi-arrow-up', severity: 'warn' },
+  { value: 'unassigned', label: 'Tanpa tugas', icon: 'pi pi-question-circle', severity: 'info' },
+]
+
 /** Alasan butir dilewati saat menyalin semester (`CopyItem.reason`). */
 export const SKIP_REASONS = {
   class_unmapped: 'Kelas tidak ada di tahun tujuan',

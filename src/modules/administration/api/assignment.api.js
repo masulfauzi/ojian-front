@@ -122,6 +122,32 @@ export async function getValidation({ all = false, ...scope } = {}) {
 
 // ---- Realisasi ----
 
+const toProgress = (item) => ({
+  plannedHours: item.planned_hours ?? 0,
+  realizedHours: item.realized_hours ?? 0,
+  meetings: item.meetings ?? 0,
+  percent: item.percent ?? 0,
+  scheduledHours: item.scheduled_hours_per_week ?? 0,
+  // match | unscheduled | under | over
+  scheduleStatus: item.schedule_status,
+})
+
+const toRealization = (data) => ({
+  until: data.until ?? null,
+  effectiveWeeks: data.effective_weeks ?? 0,
+  plannedHours: data.summary?.planned_hours ?? 0,
+  realizedHours: data.summary?.realized_hours ?? 0,
+  percent: data.summary?.percent ?? 0,
+  // Jurnal pada kelas-mapel yang tidak ditugaskan: tidak masuk hitungan realisasi.
+  unassignedJournals: (data.unassigned_journals ?? []).map((item) => ({
+    teacher: toTeacherRef(item.teacher),
+    class: toClassRef(item.class),
+    subject: toSubjectRef(item.subject),
+    realizedHours: item.realized_hours ?? 0,
+    meetings: item.meetings ?? 0,
+  })),
+})
+
 /**
  * Rencana (JP per minggu × minggu efektif) dan JP jurnal guru yang login, sampai hari ini atau
  * akhir semester. `byAssignment`: per id penugasan.
@@ -130,31 +156,36 @@ export async function getMyRealization({ semesterId } = {}) {
   const data =
     unwrap(await http.get(`${PATH}/me/realization`, { params: scoped({ semesterId }) })) ?? {}
   return {
-    until: data.until ?? null,
-    effectiveWeeks: data.effective_weeks ?? 0,
-    plannedHours: data.summary?.planned_hours ?? 0,
-    realizedHours: data.summary?.realized_hours ?? 0,
-    percent: data.summary?.percent ?? 0,
+    ...toRealization(data),
     byAssignment: Object.fromEntries(
-      (data.items ?? []).map((item) => [
-        item.assignment_id,
-        {
-          plannedHours: item.planned_hours ?? 0,
-          realizedHours: item.realized_hours ?? 0,
-          meetings: item.meetings ?? 0,
-          percent: item.percent ?? 0,
-          scheduledHours: item.scheduled_hours_per_week ?? 0,
-          // match | unscheduled | under | over
-          scheduleStatus: item.schedule_status,
-        },
-      ]),
+      (data.items ?? []).map((item) => [item.assignment_id, toProgress(item)]),
     ),
-    // Jurnal pada kelas-mapel yang tidak ditugaskan: tidak masuk hitungan realisasi.
-    unassignedJournals: (data.unassigned_journals ?? []).map((item) => ({
+  }
+}
+
+/** Laporan pengelola: semua guru. `until` (YYYY-MM-DD) bawaan hari ini, dibatasi akhir semester. */
+export async function getRealization({ until, ...scope } = {}) {
+  const params = scoped(scope, until ? { until } : {})
+  const data = unwrap(await http.get(`${PATH}/realization`, { params })) ?? {}
+  return {
+    ...toRealization(data),
+    items: (data.items ?? []).map((item) => ({
+      ...toProgress(item),
+      id: item.assignment_id,
+      teacher: toTeacherRef(item.teacher),
       class: toClassRef(item.class),
       subject: toSubjectRef(item.subject),
-      realizedHours: item.realized_hours ?? 0,
-      meetings: item.meetings ?? 0,
+      role: item.role,
+      hoursPerWeek: item.hours_per_week,
+    })),
+    mismatches: (data.schedule_mismatches ?? []).map((item) => ({
+      teacher: toTeacherRef(item.teacher),
+      class: toClassRef(item.class),
+      subject: toSubjectRef(item.subject),
+      assignedHours: item.assigned_hours_per_week ?? 0,
+      scheduledHours: item.scheduled_hours_per_week ?? 0,
+      // unscheduled | under | over | unassigned
+      status: item.status,
     })),
   }
 }
