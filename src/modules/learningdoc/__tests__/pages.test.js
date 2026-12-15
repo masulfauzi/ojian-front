@@ -421,6 +421,41 @@ describe('Verifikasi Perangkat', () => {
     expect(byId('review-reopen').exists()).toBe(true)
   })
 
+  it('perangkat sendiri: tombol nonaktif dengan penjelasan, di antrean ditandai', async () => {
+    useAuthStore().user = { id: 't1', name: 'Bu Sari', school: { id: 's1' } }
+    await open('/learning-doc-review')
+    expect(label('Lihat Program Tahunan Bu Sari Matematika · Tingkat 10').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Perangkat Anda')
+    await router.push('/learning-doc-review?doc=sub1')
+    await flushPromises()
+    expect(byId('review-own').text()).toContain('Verifikasi harus dilakukan peninjau lain')
+    for (const id of ['review-approve', 'review-revision']) {
+      expect(disabled(byId(id))).toBe(true)
+      expect(byId(id).attributes('aria-describedby')).toBe(byId('review-own').attributes('id'))
+    }
+    expect(wrapper.find('textarea').exists()).toBe(false)
+    // Kolom kanan saja: axe tidak bisa memeriksa iframe pratinjau di jsdom.
+    expect(await seriousViolations(byId('review-own').element.parentElement)).toEqual([])
+    wrapper.unmount()
+    api['/learning-docs/submissions/sub1'] = detail({ status: 'approved' })
+    await open('/learning-doc-review?doc=sub1')
+    expect(disabled(byId('review-reopen'))).toBe(true)
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('LEARNING_DOC_SELF_REVIEW dari backend: pesan tampil dan tombol ikut terkunci', async () => {
+    await open('/learning-doc-review?doc=sub1')
+    expect(byId('review-own').exists()).toBe(false)
+    const message = 'Anda tidak dapat memverifikasi perangkat milik sendiri'
+    post.mockRejectedValue(new ApiError({ status: 403, code: 'LEARNING_DOC_SELF_REVIEW', message }))
+    await click('review-approve')
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ summary: 'Perangkat Anda sendiri', detail: message }),
+    )
+    expect(byId('review-own').exists()).toBe(true)
+    expect(disabled(byId('review-approve'))).toBe(true)
+  })
+
   it('produk tidak aktif: tombol nonaktif; tanpa hak ubah: tanpa tombol', async () => {
     login({ active: false })
     await open('/learning-doc-review?doc=sub1')
