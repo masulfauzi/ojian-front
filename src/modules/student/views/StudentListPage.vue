@@ -254,7 +254,11 @@ function openDetail(student) {
                 <EmptyState
                   icon="pi pi-id-card"
                   title="Belum ada siswa"
-                  description="Tidak ada siswa yang cocok. Tambah siswa satu per satu atau impor dari Excel."
+                  :description="
+                    can.create
+                      ? 'Tidak ada siswa yang cocok. Tambah siswa satu per satu atau impor dari Excel.'
+                      : 'Tidak ada siswa yang cocok.'
+                  "
                 />
               </template>
               <Column header="Siswa">

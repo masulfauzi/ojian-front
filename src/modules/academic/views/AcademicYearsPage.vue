@@ -164,7 +164,12 @@ async function copyFromGanjil(year, genap) {
         }})
       </Message>
       <Message v-else-if="!calendar.loading.value" severity="warn" :closable="false">
-        Belum ada semester aktif. Aktifkan salah satu semester agar kelas dan siswa bisa dikelola.
+        Belum ada semester aktif.
+        {{
+          can.update
+            ? 'Aktifkan salah satu semester agar kelas dan siswa bisa dikelola.'
+            : 'Semester diaktifkan oleh admin sekolah.'
+        }}
       </Message>
 
       <div v-if="calendar.loading.value && !calendar.years.value.length" class="center-block">
@@ -185,7 +190,11 @@ async function copyFromGanjil(year, genap) {
           <EmptyState
             icon="pi pi-calendar"
             title="Belum ada tahun pelajaran"
-            description="Buat tahun pelajaran pertama; semester Ganjil dan Genap dibuat otomatis."
+            :description="
+              can.create
+                ? 'Buat tahun pelajaran pertama; semester Ganjil dan Genap dibuat otomatis.'
+                : 'Tahun pelajaran dibuat oleh admin sekolah.'
+            "
           >
             <Button
               v-if="can.create"

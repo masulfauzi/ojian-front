@@ -301,7 +301,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
         v-else-if="!grades.length"
         icon="pi pi-sitemap"
         title="Belum ada tingkat"
-        description="Tingkat muncul dari kelas di tahun pelajaran ini, atau pilih lewat Tambah tingkat."
+        :description="
+          editable
+            ? 'Tingkat muncul dari kelas di tahun pelajaran ini, atau pilih lewat Tambah tingkat.'
+            : 'Tingkat muncul dari kelas di tahun pelajaran ini.'
+        "
       />
       <Card v-else>
         <template #content>
@@ -324,7 +328,10 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
                     :key="grade"
                     :class="{ 'is-changed': changedKeys.has(cellKey(grade, subject.id)) }"
                   >
-                    <div class="curriculum-grid__cell">
+                    <span v-if="!can.create" :data-testid="`jp-text-${grade}-${subject.id}`">{{
+                      draft[cellKey(grade, subject.id)] || '–'
+                    }}</span>
+                    <div v-else class="curriculum-grid__cell">
                       <InputText
                         :model-value="draft[cellKey(grade, subject.id)] ?? ''"
                         inputmode="numeric"
@@ -367,8 +374,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
             </table>
           </div>
           <p class="text-muted form-note">
-            Kosongkan sel bila mapel tidak diajarkan di tingkat itu. Tugas mengajar yang sudah ada
-            tidak ikut berubah; selisihnya terlihat di Pembagian Tugas Mengajar.
+            <template v-if="can.create">
+              Kosongkan sel bila mapel tidak diajarkan di tingkat itu.
+            </template>
+            Tugas mengajar yang sudah ada tidak ikut berubah; selisihnya terlihat di Pembagian Tugas
+            Mengajar.
           </p>
         </template>
       </Card>

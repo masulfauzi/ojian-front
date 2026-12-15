@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Toast from 'primevue/toast'
 import { useToast } from 'primevue/usetoast'
+import { useAuthStore } from '@/modules/auth'
+import { canAccessRoute } from '../router/guards'
 import { onNotice } from '@/shared/utils/notices'
 
 /**
@@ -15,6 +17,11 @@ const LIFE = 8000
 
 const toast = useToast()
 const router = useRouter()
+const auth = useAuthStore()
+
+// Tautan aksi hanya untuk yang boleh membuka halamannya (mis. Langganan & Tagihan milik admin).
+const allowedAction = (action) =>
+  action && canAccessRoute(router.resolve(action.to), auth) ? action : null
 
 let stop = null
 onMounted(() => {
@@ -25,7 +32,7 @@ onMounted(() => {
       summary: notice.summary,
       detail: notice.detail,
       life: notice.life ?? LIFE,
-      action: notice.action ?? null,
+      action: allowedAction(notice.action),
     }),
   )
 })

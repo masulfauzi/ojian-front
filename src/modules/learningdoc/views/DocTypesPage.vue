@@ -189,7 +189,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload))
                 <EmptyState
                   icon="pi pi-list"
                   title="Belum ada jenis perangkat"
-                  description="Muat preset Kurikulum Merdeka atau K13, atau tambahkan sendiri."
+                  :description="
+                    can.create
+                      ? 'Muat preset Kurikulum Merdeka atau K13, atau tambahkan sendiri.'
+                      : ''
+                  "
                 />
               </template>
               <Column header="Jenis perangkat">

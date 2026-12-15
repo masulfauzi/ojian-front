@@ -265,7 +265,10 @@ const openDetail = (classroom) =>
                 <EmptyState
                   icon="pi pi-sitemap"
                   title="Belum ada kelas"
-                  :description="`Belum ada kelas di ${year?.name ?? 'tahun ini'}. Tambah kelas atau salin dari tahun lain.`"
+                  :description="
+                    `Belum ada kelas di ${year?.name ?? 'tahun ini'}.` +
+                    (can.create ? ' Tambah kelas atau salin dari tahun lain.' : '')
+                  "
                 />
               </template>
               <Column header="Kelas">

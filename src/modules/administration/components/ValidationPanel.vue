@@ -13,9 +13,12 @@ const props = defineProps({
   /** { summary, items } */
   report: { type: Object, required: true },
   loading: { type: Boolean, default: false },
+  /** Boleh mengubah tugas mengajar; selain itu tombol hanya membuka daftar gurunya. */
+  editable: { type: Boolean, default: false },
 })
 defineEmits(['select'])
 
+const actionLabel = computed(() => (props.editable ? 'Atur guru' : 'Lihat guru'))
 const status = ref(null)
 const problems = PAIR_STATUSES.filter((s) => s.value !== PAIR_COMPLETE)
 const options = computed(() =>
@@ -91,11 +94,11 @@ const items = computed(() =>
           <template #header><span class="visually-hidden">Aksi</span></template>
           <template #body="{ data }">
             <Button
-              label="Atur guru"
+              :label="actionLabel"
               size="small"
               severity="secondary"
               outlined
-              :aria-label="`Atur guru ${data.subject.name} ${data.class.name}`"
+              :aria-label="`${actionLabel} ${data.subject.name} ${data.class.name}`"
               @click="$emit('select', data)"
             />
           </template>

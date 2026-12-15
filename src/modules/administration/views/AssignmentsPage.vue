@@ -406,6 +406,7 @@ const loadSettings = async () =>
             <ValidationPanel
               v-else-if="view === 'validation'"
               :report="report"
+              :editable="can.create || can.update"
               :loading="loading"
               @select="(item) => openCell(item.class.id, item.subject)"
             />
@@ -413,13 +414,13 @@ const loadSettings = async () =>
               v-else-if="!matrix.classes.length"
               icon="pi pi-building"
               title="Belum ada kelas"
-              description="Buat kelas untuk tahun pelajaran ini terlebih dahulu."
+              description="Matriks terisi setelah kelas tahun pelajaran ini dibuat."
             />
             <EmptyState
               v-else-if="!matrix.subjects.length"
               icon="pi pi-sitemap"
               title="Struktur kurikulum belum diisi"
-              description="Isi JP per mapel di Struktur Kurikulum agar mapel muncul di matriks."
+              description="Mapel muncul di matriks setelah JP per mapel diisi di Struktur Kurikulum."
             >
               <Button
                 v-if="auth.can(MENU_CURRICULUM)"

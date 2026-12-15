@@ -76,7 +76,12 @@ async function submit() {
       </Column>
       <Column header="Semester ini">
         <template #body="{ data }">
-          <label class="form-switch">
+          <Tag
+            v-if="!editable"
+            :value="data.isActive ? 'Diminta' : 'Tidak diminta'"
+            :severity="data.isActive ? 'info' : 'secondary'"
+          />
+          <label v-else class="form-switch">
             <ToggleSwitch
               v-model="data.draft.isActive"
               :disabled="locked"

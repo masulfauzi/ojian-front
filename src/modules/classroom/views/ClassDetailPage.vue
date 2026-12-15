@@ -227,7 +227,9 @@ const backToList = () =>
               <EmptyState
                 icon="pi pi-users"
                 title="Belum ada anggota"
-                description="Tambahkan siswa ke kelas ini untuk semester yang dipilih."
+                :description="
+                  can.update ? 'Tambahkan siswa ke kelas ini untuk semester yang dipilih.' : ''
+                "
               />
             </template>
             <Column header="No">

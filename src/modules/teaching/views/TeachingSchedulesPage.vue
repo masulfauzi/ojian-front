@@ -149,6 +149,7 @@ const generateVisible = ref(false)
     >
       <template v-if="school.ready.value" #actions>
         <Button
+          v-if="can.create"
           label="Bentuk dari jurnal"
           icon="pi pi-sparkles"
           severity="secondary"
@@ -222,7 +223,11 @@ const generateVisible = ref(false)
               :title="
                 view === 'teacher' ? 'Guru ini belum punya jadwal' : 'Kelas ini belum punya jadwal'
               "
-              description="Bentuk jadwal dari jurnal guru, atau tambahkan slot secara manual."
+              :description="
+                can.create
+                  ? 'Bentuk jadwal dari jurnal guru, atau tambahkan slot secara manual.'
+                  : ''
+              "
             />
             <TimetableGrid
               v-else
