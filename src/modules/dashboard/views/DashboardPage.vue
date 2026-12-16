@@ -1,11 +1,27 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import Card from 'primevue/card'
 import Tag from 'primevue/tag'
 import PageHeader from '@/shared/components/PageHeader.vue'
-import { useAuthStore } from '@/modules/auth'
+import { ROLE_PRINCIPAL, ROLE_VICE_PRINCIPAL_CURRICULUM, useAuthStore } from '@/modules/auth'
+
+// Dimuat terpisah: hanya pimpinan yang memerlukannya.
+const LeadershipCards = defineAsyncComponent(() => import('../components/LeadershipCards.vue'))
+const LEADERS = [ROLE_PRINCIPAL, ROLE_VICE_PRINCIPAL_CURRICULUM]
 
 const auth = useAuthStore()
+
+// Saat role diganti, role aktif berubah lebih dulu daripada hak aksesnya. Kartu baru ditampilkan
+// setelah hak akses role itu termuat, agar tidak memanggil API dengan hak role sebelumnya.
+const permittedRoleId = ref(null)
+watch(
+  () => auth.permissions,
+  () => (permittedRoleId.value = auth.activeRole?.id ?? null),
+  { immediate: true },
+)
+const showCards = computed(
+  () => LEADERS.includes(auth.role) && permittedRoleId.value === auth.activeRole.id,
+)
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -36,5 +52,6 @@ const greeting = computed(() => {
         </p>
       </template>
     </Card>
+    <LeadershipCards v-if="showCards" :key="permittedRoleId" />
   </div>
 </template>
