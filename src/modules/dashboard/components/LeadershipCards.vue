@@ -243,7 +243,11 @@ const pairKey = (item) => `${item.class.id}:${item.subject.id}`
         <template v-else>
           <p>paling lama menunggu sejak {{ shortDate(data.items[0].submittedAt) }}</p>
           <p v-if="data.own" class="text-muted">
-            {{ formatNumber(data.own) }} di antaranya milik Anda; perlu peninjau lain.
+            {{
+              data.own === data.items.length
+                ? 'Semuanya milik Anda'
+                : `${formatNumber(data.own)} di antaranya milik Anda`
+            }}; perlu peninjau lain.
           </p>
           <ul class="dashboard-card__list">
             <li v-for="item in data.items.slice(0, PREVIEW)" :key="item.id">
