@@ -196,5 +196,11 @@ describe('timetable', () => {
     expect(el.classes()).toEqual(expect.arrayContaining(['is-manual', 'is-locked']))
     await el.trigger('click')
     expect(wrapper.emitted('select')[0][0].id).toBe('a')
+    // Nama untuk pembaca layar berasal dari isinya, jadi selalu memuat teks yang terlihat.
+    for (const item of wrapper.findAll('.timetable__slot, .timetable__list-item')) {
+      expect(item.attributes('aria-label')).toBeUndefined()
+      expect(item.text()).toContain('manual, terkunci')
+    }
+    expect(el.text()).toContain('jam 2–3')
   })
 })

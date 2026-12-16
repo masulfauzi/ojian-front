@@ -32,17 +32,18 @@ const rows = computed(() => periodCount(props.slots, props.maxPeriod))
 const layout = computed(() => layoutDays(props.slots))
 const lanesOf = (day) => Math.max(1, ...(layout.value[day] ?? []).map((p) => p.lanes))
 
+const join = (parts) => parts.filter(Boolean).join(', ')
+const origin = (slot) =>
+  join([slot.source === 'generated' ? 'dari jurnal' : 'manual', slot.isLocked && 'terkunci'])
+const time = (slot) => `${slot.dayName} jam ${periodLabel(slot.periodFrom, slot.periodTo)}`
 const describe = (slot) =>
-  [
+  join([
     slot.subject?.name,
-    props.showClass ? slot.class?.name : null,
-    props.showTeacher ? slot.teacher?.name : null,
-    `${slot.dayName} jam ${periodLabel(slot.periodFrom, slot.periodTo)}`,
-    slot.source === 'generated' ? 'dari jurnal' : 'manual',
-    slot.isLocked ? 'terkunci' : null,
-  ]
-    .filter(Boolean)
-    .join(', ')
+    props.showClass && slot.class?.name,
+    props.showTeacher && slot.teacher?.name,
+    time(slot),
+    origin(slot),
+  ])
 
 function select(slot) {
   if (props.clickable) emit('select', slot)
@@ -94,20 +95,20 @@ function select(slot) {
           v-for="{ slot, lane } in layout[d.value] ?? []"
           :key="slot.id"
           :type="clickable ? 'button' : undefined"
-          :role="clickable ? undefined : 'group'"
           class="timetable__slot"
           :class="[
             `tt-color-${subjectColor(slot.subject?.id)}`,
             { 'is-manual': slot.source === 'manual', 'is-locked': slot.isLocked },
           ]"
           :style="{ gridRow: `${slot.periodFrom} / ${slot.periodTo + 1}`, gridColumn: lane + 1 }"
-          :aria-label="describe(slot)"
           :title="describe(slot)"
           @click="select(slot)"
         >
           <strong class="timetable__subject">{{ slot.subject?.name }}</strong>
           <span v-if="showClass" class="timetable__meta">{{ slot.class?.name }}</span>
           <span v-if="showTeacher" class="timetable__meta">{{ slot.teacher?.name }}</span>
+          <!-- Keterangan yang di layar berupa posisi dan ikon; teks yang terlihat tetap ikut dibaca. -->
+          <span class="visually-hidden">, {{ time(slot) }}, {{ origin(slot) }}</span>
           <span class="timetable__badges">
             <i v-if="slot.isLocked" class="pi pi-lock" aria-hidden="true" />
             <i v-if="slot.source === 'manual'" class="pi pi-pencil" aria-hidden="true" />
@@ -126,10 +127,8 @@ function select(slot) {
           v-for="slot in slotsForDay(slots, d.value)"
           :key="slot.id"
           :type="clickable ? 'button' : undefined"
-          :role="clickable ? undefined : 'group'"
           class="timetable__list-item"
           :class="`tt-color-${subjectColor(slot.subject?.id)}`"
-          :aria-label="describe(slot)"
           @click="select(slot)"
         >
           <span class="timetable__list-period"
@@ -139,6 +138,7 @@ function select(slot) {
             <strong>{{ slot.subject?.name }}</strong>
             <span v-if="showClass"> · {{ slot.class?.name }}</span>
             <span v-if="showTeacher"> · {{ slot.teacher?.name }}</span>
+            <span class="visually-hidden">, {{ origin(slot) }}</span>
           </span>
           <i v-if="slot.isLocked" class="pi pi-lock" aria-hidden="true" />
         </component>
